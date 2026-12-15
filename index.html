@@ -317,7 +317,7 @@ function visorHTML(l,plano,alt,ini=0,linked=null){
  if(!l.length)return `<div class="img${plano?' plano':''}">Imagen pendiente</div>`;
  const k=Math.min(Math.max(0,ini),l.length-1);
  const m=l.length>1,hasStrip=m||!!linked,c=plano?' plano':'';
- const nextStripHTML=linked?`<button type="button" class="vinc-mini-next" data-ir-cont title="Ir a continuación: ${esc(linked.t)}"><div class="vinc-mini-next-thumb">${linked.img?`<img src="${esc(linked.img)}" alt="" loading="lazy" decoding="async">`:''}<span class="vinc-mini-next-plus">+</span></div><span>Continuación de publicación</span></button>`:'';
+ const nextStripHTML=linked?`<button type="button" class="vinc-mini-next" data-ir-cont title="Ver más del proyecto: ${esc(linked.t)}"><div class="vinc-mini-next-thumb">${linked.img?`<img src="${esc(linked.img)}" alt="" loading="lazy" decoding="async">`:''}<span class="vinc-mini-next-plus">+</span></div><span>Ver más del proyecto</span></button>`:'';
  return `<div class="visor${hasStrip?'':' solo'}"><div class="vizq"><div class="vmain"><div class="img${c}">${mediaHTML(l[k].src,l[k].t||alt)}</div>${m?`<button type="button" class="flecha izq" aria-label="Imagen anterior">${FL('M15 5l-7 7 7 7')}</button><button type="button" class="flecha der" aria-label="Imagen siguiente">${FL('M9 5l7 7-7 7')}</button>`:''}</div><p class="vcap"${l[k].t?'':' hidden'}>${esc(l[k].t||'')}</p></div>${hasStrip?`<div class="tiras"><div>${l.map((x,n)=>`<button type="button" class="mini${esVideo(x.src)?' mini-vid':''}" aria-label="Ver elemento ${n+1}" aria-current="${n===k}">${esVideo(x.src)?`<video src="${esc(x.src)}" muted playsinline preload="metadata" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block"></video>`:`<img src="${esc(x.src)}" alt="" loading="lazy" decoding="async">`}</button>`).join('')}${nextStripHTML}</div></div>`:''}</div>`;
 }
 function visorBind(l,ini=0){
@@ -360,7 +360,18 @@ ficha.addEventListener('click',e=>{
   ficha.close();
  }
 });
-ficha.addEventListener('keydown',e=>{const v=ficha.querySelector('.visor');if(!v||!v.ir||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft'){e.preventDefault();v.ir(-1)}else if(e.key==='ArrowRight'){e.preventDefault();v.ir(1)}});
+ficha.addEventListener('keydown',e=>{
+ if(e.target.closest('input,textarea,select'))return;
+ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+ const visores=[...ficha.querySelectorAll('.visor')].filter(v=>v.ir);
+ if(!visores.length)return;
+ const rDlg=ficha.getBoundingClientRect();
+ const centroY=rDlg.top+rDlg.height/2;
+ let activo=visores[0],mejor=Infinity;
+ visores.forEach(v=>{const r=v.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-centroY);if(d<mejor){mejor=d;activo=v}});
+ e.preventDefault();
+ activo.ir(e.key==='ArrowLeft'?-1:1);
+});
 const posNav=it=>listaActual.findIndex(x=>x.o===it.o&&x.f===it.f&&x.t===it.t&&x.imgIdx===it.imgIdx);
 function navHTML(it){const i=posNav(it),n=listaActual.length;return i<0||n<2?'':`<div class="navobras"><button type="button" data-nv="-1">← Anterior</button><span>${i+1} / ${n}</span><button type="button" data-nv="1">Siguiente →</button></div>`}
 function navBind(it){ficha.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{const n=listaActual.length,x=listaActual[(posNav(it)+ +b.dataset.nv+n)%n];ficha.close();x.f?verPieza(x):abrir(x.o,x.imgIdx||0,x)})}
@@ -381,20 +392,24 @@ function renderBloqueObra(o,imgIdx=0,navItem=null,esContinuacion=false,visitados
  visitados.add(o);
  const l=[{src:o.img,t:''},...(o.fotos||[]).map(x=>({src:x.src,t:x.t||''}))].filter(x=>x.src);
  const enc=esContinuacion
-  ?`<div class="vinc-cont-badge">+ Continuación de publicación · ${esc(o.c)}</div>`
+  ?`<div class="vinc-cont-badge">+ Ver más del proyecto · ${esc(o.c)}</div>`
   :`<div class="visor-top"><form method="dialog"><button>Cerrar</button></form><button type="button" class="btn-share-obra" id="copiar-obra">🔗 Copiar link del proyecto</button></div>${navHTML(navItem||{o})}`;
  const linked=buscarObraVinculada(o.vinculada);
  const linkedUnvisited=(linked&&!visitados.has(linked))?linked:null;
- const cardPreviewHTML=linkedUnvisited?`<button type="button" class="vinc-card-preview" data-ir-cont><div class="vinc-card-thumb">${linkedUnvisited.img?`<img src="${esc(linkedUnvisited.img)}" alt="">`:''}<span class="vinc-card-plus">+</span></div><div class="vinc-card-info"><span class="vinc-card-label">+ Continuación de publicación</span><span class="vinc-card-title">${esc(linkedUnvisited.t)}</span><span class="vinc-card-sub">${esc(linkedUnvisited.c)}${linkedUnvisited.d?' · '+esc(linkedUnvisited.d):''} · Tocá para bajar ↓</span></div></button>`:'';
+ const cardPreviewHTML=linkedUnvisited?`<button type="button" class="vinc-card-preview" data-ir-cont><div class="vinc-card-thumb">${linkedUnvisited.img?`<img src="${esc(linkedUnvisited.img)}" alt="">`:''}<span class="vinc-card-plus">+</span></div><div class="vinc-card-info"><span class="vinc-card-label">+ Ver más del proyecto</span><span class="vinc-card-title">${esc(linkedUnvisited.t)}</span><span class="vinc-card-sub">${esc(linkedUnvisited.c)}${linkedUnvisited.d?' · '+esc(linkedUnvisited.d):''} · Tocá para bajar ↓</span></div></button>`:'';
  const nextHTML=linkedUnvisited?`<div class="vinc-cont-pub" id="cont-${esc(obraId(linkedUnvisited))}">${renderBloqueObra(linkedUnvisited,0,null,true,visitados)}</div>`:'';
  return `<div class="obra-bloque" data-bid="${esc(obraId(o))}">${enc}${visorHTML(l,esPlano(o.c),o.t,imgIdx,linkedUnvisited)}<h3>${esc(o.t)}</h3><p>${esc(o.d)}</p><small>${[o.c,o.m].filter(Boolean).map(esc).join(' · ')}</small>${swBadges(o.ficha)}${fichaVer(esPlano(o.c)?'pieza':'obra',o.ficha)}${cardPreviewHTML}</div>${nextHTML}`;
 }
 
-function visorBindEn(root,l,ini=0){
+function visorBindEn(root,l,ini=0,onBorde=null){
  const v=root.querySelector('.visor');if(!v)return;
  const box=v.querySelector('.vmain .img'),cap=v.querySelector('.vcap'),minis=[...v.querySelectorAll('.mini')],main=v.querySelector('.vmain');
  let i=Math.min(Math.max(0,ini),l.length-1);
- const ir=n=>{
+ const ir=(n,desdeBorde=false)=>{
+  if(!desdeBorde&&onBorde){
+   if(n>=l.length&&onBorde(1))return;
+   if(n<0&&onBorde(-1))return;
+  }
   i=(n+l.length)%l.length;
   box.innerHTML=mediaHTML(l[i].src,l[i].t||'');
   const im=box.querySelector('img');if(im)im.onclick=()=>ampliar(l[i].src);
@@ -402,9 +417,10 @@ function visorBindEn(root,l,ini=0){
   minis.forEach((b,k)=>b.setAttribute('aria-current',k===i));
   const t=minis[i];if(t){const c=t.parentElement;c.scrollTo({top:t.offsetTop-(c.clientHeight-t.offsetHeight)/2,left:t.offsetLeft-(c.clientWidth-t.offsetWidth)/2,behavior:'smooth'})}
  };
- ir(i);
+ ir(i,true);
  v.ir=d=>ir(i+d);
- minis.forEach((b,k)=>b.onclick=()=>ir(k));
+ v.irA=idx=>ir(idx,true);
+ minis.forEach((b,k)=>b.onclick=()=>ir(k,true));
  const a=v.querySelector('.izq'),d=v.querySelector('.der');if(a){[a,d].forEach(btn=>{btn.onmousedown=e=>e.preventDefault();btn.ondblclick=e=>e.preventDefault()});a.onclick=e=>{e.preventDefault();if(window.getSelection)window.getSelection().removeAllRanges();ir(i-1)};d.onclick=e=>{e.preventDefault();if(window.getSelection)window.getSelection().removeAllRanges();ir(i+1)}}
  let tx=0;main.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
  main.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)ir(i+(dx<0?1:-1))});
@@ -422,17 +438,31 @@ function abrir(o,imgIdx=0,navItem=null){
   if(navigator.clipboard)navigator.clipboard.writeText(full).then(()=>btnLink.textContent='✓ Link copiado');
   else btnLink.textContent=full;
  };
- ficha.querySelectorAll('.obra-bloque').forEach((blk,idx)=>{
+ const bloques=[...ficha.querySelectorAll('.obra-bloque')];
+ const infoBloques=bloques.map(blk=>{
   const bid=blk.dataset.bid;
   const ob=data.obras.find(x=>obraId(x)===bid);
-  if(!ob)return;
-  const l=[{src:ob.img,t:''},...(ob.fotos||[]).map(x=>({src:x.src,t:x.t||''}))].filter(x=>x.src);
-  visorBindEn(blk,l,idx===0?imgIdx:0);
+  const l=ob?[{src:ob.img,t:''},...(ob.fotos||[]).map(x=>({src:x.src,t:x.t||''}))].filter(x=>x.src):[];
+  return{blk,ob,l};
+ });
+ infoBloques.forEach(({blk,ob,l},idx)=>{
+  if(!ob||!l.length)return;
+  const irBloque=(targetIdx,fotoIdx)=>{
+   const dest=infoBloques[targetIdx];
+   if(!dest||!dest.l.length)return false;
+   const dv=dest.blk.querySelector('.visor');
+   if(dv&&dv.irA)dv.irA(fotoIdx);
+   const scrollEl=targetIdx===0?dest.blk:(dest.blk.parentElement&&dest.blk.parentElement.classList.contains('vinc-cont-pub')?dest.blk.parentElement:dest.blk);
+   scrollEl.scrollIntoView({behavior:'smooth',block:'start'});
+   return true;
+  };
+  visorBindEn(blk,l,idx===0?imgIdx:0,dir=>{
+   if(dir===1&&idx<infoBloques.length-1)return irBloque(idx+1,0);
+   if(dir===-1&&idx>0)return irBloque(idx-1,infoBloques[idx-1].l.length-1);
+   return false;
+  });
   blk.querySelectorAll('[data-ir-cont]').forEach(btnCont=>{
-   btnCont.onclick=()=>{
-    const nxt=blk.nextElementSibling;
-    if(nxt)nxt.scrollIntoView({behavior:'smooth',block:'start'});
-   };
+   btnCont.onclick=()=>irBloque(idx+1,0);
   });
  });
  navBind(item);
