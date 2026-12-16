@@ -1,0 +1,73 @@
+name: Actualizar sitemap.xml automáticamente
+
+on:
+  schedule:
+    # Se ejecuta todos los días a las 06:00 UTC (03:00 AM de Argentina)
+    - cron: '0 6 * * *'
+  workflow_dispatch: # Te permite ejecutarlo manualmente cuando quieras con un botón
+
+permissions:
+  contents: write
+
+jobs:
+  generar-sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Generar sitemap.xml desde Google Drive
+        run: |
+          node -e '
+          const fs = require("fs");
+
+          const DRIVE_API = "https://script.google.com/macros/s/AKfycbz0I8NyVoH3RlFMItDdzKo5GewGFhVqkmc-VZER1i91pRjUFekZ9yU8c_A_z4M1Oj_w/exec";
+          const BASE_URL = "https://morzeproyectos.github.io/morzestudio/";
+
+          const slugObra = (t) => "obra-" + String(t || "")
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "");
+
+          const esc = (v) => String(v).replace(/[&<>"\x27]/g, c => "&#" + c.charCodeAt(0) + ";");
+
+          (async () => {
+            const res = await fetch(DRIVE_API);
+            if (!res.ok) throw new Error("Error al consultar Drive: " + res.status);
+            const data = await res.json();
+
+            const seccionesOcultas = new Set(
+              (data.secciones || []).filter(s => s.oculta).map(s => s.n)
+            );
+
+            const obrasVisibles = (data.obras || []).filter(
+              o => o.t && !seccionesOcultas.has(o.c)
+            );
+
+            const hoy = new Date().toISOString().slice(0, 10);
+            const urls = [
+              { loc: BASE_URL, prio: "1.0", freq: "weekly" },
+              ...obrasVisibles.map(o => ({
+                loc: BASE_URL + "#" + slugObra(o.t),
+                prio: "0.8",
+                freq: "monthly"
+              }))
+            ];
+
+            const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+              urls.map(u => `  <url>\n    <loc>${esc(u.loc)}</loc>\n    <lastmod>${hoy}</lastmod>\n    <changefreq>${u.freq}</changefreq>\n    <priority>${u.prio}</priority>\n  </url>`).join("\n") +
+              `\n</urlset>\n`;
+
+            fs.writeFileSync("sitemap.xml", xml, "utf8");
+            console.log("Sitemap generado con " + urls.length + " URLs.");
+          })();
+          '
+
+      - name: Guardar cambios en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sitemap.xml
+          git diff --staged --quiet || (git commit -m "chore: actualizar sitemap.xml" && git push)
