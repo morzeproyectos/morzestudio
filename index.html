@@ -132,7 +132,7 @@ dialog#ficha .visor,dialog#ficha .flecha,dialog#ficha .mini,dialog#ficha .vmain,
 <div id="top"></div>
 <div class="topbar">
 <div class="wrap">
-<nav aria-label="Principal"><a class="marca" href="#top" id="brandlink"><b><span class="bw-top">MORZE</span><span class="bw-sub">STUDIO</span></b><span class="img logo" data-slot="logo" data-vacio="Tu logo" data-alt="Logo de Morze Studio" data-eager=""></span></a><div class="nav-controls"><button type="button" class="theme-btn" id="themebtn" aria-label="Cambiar modo claro/oscuro" title="Cambiar modo claro/oscuro">◐</button><button type="button" class="menu-btn" id="menubtn" aria-expanded="false" aria-controls="navlinks" aria-label="Abrir menú">☰ Menú</button></div><div class="nav-backdrop" id="navbackdrop"></div><div class="nav-links" id="navlinks"><a href="#obras">Obras</a><a href="#servicios">Servicios</a><a href="#antes-despues">Antes y después</a><a href="#estudio">Sobre Morze Studio</a><a href="#faq">Preguntas frecuentes</a><a href="#contacto">Contacto</a></div></nav>
+<nav aria-label="Principal"><a class="marca" href="#top" id="brandlink"><b><span class="bw-top">MORZE</span><span class="bw-sub">STUDIO</span></b><span class="img logo" data-slot="logo" data-vacio="Tu logo" data-alt="Logo de Morze Studio" data-eager=""></span></a><div class="nav-controls"><button type="button" class="menu-btn" id="menubtn" aria-expanded="false" aria-controls="navlinks" aria-label="Abrir menú">☰ Menú</button><button type="button" class="theme-btn" id="themebtn" aria-label="Cambiar modo claro/oscuro" title="Cambiar modo claro/oscuro">◐</button></div><div class="nav-backdrop" id="navbackdrop"></div><div class="nav-links" id="navlinks"><a href="#obras">Obras</a><a href="#servicios">Servicios</a><a href="#antes-despues">Antes y después</a><a href="#estudio">Sobre Morze Studio</a><a href="#faq">Preguntas frecuentes</a><a href="#contacto">Contacto</a></div></nav>
 </div>
 </div>
 <div class="wrap">
@@ -255,21 +255,38 @@ let editando=false,filtro=TODOS,sucio=false,listaActual=[],firma='',vista='obras
 const foto=(src,alt,vacio,eager)=>src?`<img src="${esc(src)}" alt="${esc(alt)}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async">`:esc(vacio);
 function cambio(){sucio=true;$('estado').textContent='Cambios sin guardar';pintar();slots()}
 
-// Mantiene resolución 4K (hasta 3840px) con compresión WebP inteligente para GitHub
-async function leer(file,logo,max=3840,q=.88){
+// Escalado progresivo por pasos para mantener líneas y texturas nítidas al reducir resolución
+function dibujarNitido(fuente,anchoDest,altoDest,fondoBlanco=true){
+ let w=fuente.width||fuente.naturalWidth;
+ let h=fuente.height||fuente.naturalHeight;
+ let actual=fuente;
+ while(w*0.5>anchoDest&&h*0.5>altoDest){
+  const nw=Math.round(w*0.5),nh=Math.round(h*0.5);
+  const tmp=document.createElement('canvas');tmp.width=nw;tmp.height=nh;
+  const tg=tmp.getContext('2d');tg.imageSmoothingEnabled=true;tg.imageSmoothingQuality='high';
+  tg.drawImage(actual,0,0,nw,nh);
+  actual=tmp;w=nw;h=nh;
+ }
+ const c=document.createElement('canvas');c.width=anchoDest;c.height=altoDest;
+ const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ if(fondoBlanco){g.fillStyle='#ffffff';g.fillRect(0,0,anchoDest,altoDest);}
+ g.drawImage(actual,0,0,anchoDest,altoDest);
+ return c;
+}
+
+// Convierte fotos a JPG nítido (hasta 3200px) con peso controlado
+async function leer(file,logo,max=3200,q=.91){
  const bm=await createImageBitmap(file);
  const lim=logo?800:max;
  const k=Math.min(1,lim/Math.max(bm.width,bm.height));
- const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
- const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
- if(!logo){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}
- g.drawImage(bm,0,0,c.width,c.height);
+ const w=Math.max(1,Math.round(bm.width*k));
+ const h=Math.max(1,Math.round(bm.height*k));
+ const c=dibujarNitido(bm,w,h,!logo);
+ if(bm.close)bm.close();
  if(logo)return c.toDataURL('image/png');
- let cal=q,w=c.toDataURL('image/webp',cal);
- if(!w.startsWith('data:image/webp'))return c.toDataURL('image/jpeg',cal);
- // Si una sola imagen supera ~1.8 MB en base64, ajusta sutilmente la calidad sin bajar los 3840px
- while(w.length>2400000&&cal>.76){cal=+(cal-.04).toFixed(2);w=c.toDataURL('image/webp',cal);}
- return w;
+ let cal=q,jpg=c.toDataURL('image/jpeg',cal);
+ while(jpg.length>1900000&&cal>.80){cal=+(cal-.03).toFixed(2);jpg=c.toDataURL('image/jpeg',cal);}
+ return jpg;
 }
 
 let pdfJsCargado=null;
@@ -290,7 +307,8 @@ function cargarPdfJs(){
  return pdfJsCargado;
 }
 
-async function pdfAImagenesJpg(file,max=3840,q=0.92){
+// Convierte cada página del PDF a JPG nítido (hasta 3600px) cuidando líneas finas y cotas
+async function pdfAImagenesJpg(file,max=3600,q=0.93){
  const pdfjs=await cargarPdfJs();
  const buf=await file.arrayBuffer();
  const pdf=await pdfjs.getDocument({data:buf}).promise;
@@ -298,17 +316,19 @@ async function pdfAImagenesJpg(file,max=3840,q=0.92){
  for(let p=1;p<=pdf.numPages;p++){
   const page=await pdf.getPage(p);
   const vp1=page.getViewport({scale:1});
-  const scale=Math.min(4,max/Math.max(vp1.width,vp1.height));
+  const scale=Math.min(4.5,Math.max(2.5,max/Math.max(vp1.width,vp1.height)));
   const vp=page.getViewport({scale});
   const c=document.createElement('canvas');
   c.width=Math.round(vp.width);
   c.height=Math.round(vp.height);
-  const g=c.getContext('2d');
+  const g=c.getContext('2d',{alpha:false});
   g.fillStyle='#ffffff';
   g.fillRect(0,0,c.width,c.height);
-  await page.render({canvasContext:g,viewport:vp}).promise;
+  g.imageSmoothingEnabled=true;
+  g.imageSmoothingQuality='high';
+  await page.render({canvasContext:g,viewport:vp,intent:'print'}).promise;
   let cal=q,jpg=c.toDataURL('image/jpeg',cal);
-  while(jpg.length>2600000&&cal>0.78){cal=+(cal-0.04).toFixed(2);jpg=c.toDataURL('image/jpeg',cal);}
+  while(jpg.length>2200000&&cal>0.82){cal=+(cal-0.03).toFixed(2);jpg=c.toDataURL('image/jpeg',cal);}
   paginas.push({src:jpg,num:p,total:pdf.numPages});
  }
  return paginas;
@@ -678,7 +698,7 @@ function editar(o,draft=null){
      if(esArchivoPdf){
       if(convertirPdf){
        $('f-e').textContent=`Convirtiendo PDF "${file.name}" a JPG en alta calidad…`;
-       const pags=await pdfAImagenesJpg(file,3840,0.92);
+       const pags=await pdfAImagenesJpg(file,3600,0.93);
        pags.forEach(pg=>{
         const suf=pg.total>1?` (Pág. ${pg.num}/${pg.total})`:'';
         fotos.push({src:pg.src,tags:[],t:baseNom(file.name)+suf,d:''});
@@ -701,7 +721,7 @@ function editar(o,draft=null){
       const vurl=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)});
       fotos.push({src:vurl,tags:[],t:'',d:''});
      }else{
-      fotos.push({src:await leer(file,false,3840,.88),tags:[],t:'',d:''});
+      fotos.push({src:await leer(file,false,3200,.91),tags:[],t:'',d:''});
      }
     }catch{
      mal++;
@@ -826,7 +846,8 @@ function mezcla(gs){
 // "Todos": hasta MAX proyectos marcados como favoritos (en grilla 3x2)
 function destacadas(){
  const fav=data.obras.filter(o=>o.fav&&(editando||!oculta(o.c))).map(o=>[o.c,{o}]);
- return (fav.length?fav:mezcla(grupos(true))).slice(0,MAX);
+ const lim=(!editando&&matchMedia('(max-width:820px)').matches)?2:MAX;
+ return (fav.length?fav:mezcla(grupos(true))).slice(0,lim);
 }
 // Todas las imágenes cargadas en el portfolio (principales + secundarias) en orden
 function todasLasImagenes(){
@@ -969,7 +990,8 @@ $('volver').onclick=()=>{location.hash='#obras'};
 addEventListener('hashchange',irVista);
 // Servicios: solo los que cargues vos
 function pintarServ(){
- $('cards').replaceChildren(...data.servicios.map(v=>{
+ const listaServ=(!editando&&matchMedia('(max-width:820px)').matches)?data.servicios.slice(0,3):data.servicios;
+ $('cards').replaceChildren(...listaServ.map(v=>{
   const d=document.createElement('div');d.className='serv';
   d.innerHTML=`<div class="img">${foto(v.img,v.t+' · servicio de Morze Studio','Imagen de ejemplo')}</div><h3>${esc(v.t)}</h3><p>${esc(v.d)}</p>${fichaVer('serv',v.ficha)}${editando?'':'<a class="mas" href="#contacto">Consultar →</a>'}`;
   d.onclick=e=>{if(editando){editarServ(v);return}if(e.target.tagName==='IMG')ampliar(e.target.getAttribute('src'))};
@@ -1140,15 +1162,15 @@ function referencias(){
 }
 async function aliviar(src,isLogo=false){
  if(!src||!src.startsWith('data:image/')||isLogo)return src;
- if(src.startsWith('data:image/webp')&&src.length<2400000)return src;
+ if(src.startsWith('data:image/jpeg')&&src.length<2200000)return src;
  const im=new Image();im.src=src;await im.decode();
- const k=Math.min(1,3840/Math.max(im.naturalWidth,im.naturalHeight));
- const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
- const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
- g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
- let cal=.88,w=c.toDataURL('image/webp',cal);
- while(w.length>2400000&&cal>.76){cal=+(cal-.04).toFixed(2);w=c.toDataURL('image/webp',cal);}
- return w.startsWith('data:image/webp')&&w.length<src.length*.95?w:src;
+ const k=Math.min(1,3200/Math.max(im.naturalWidth,im.naturalHeight));
+ const w=Math.max(1,Math.round(im.naturalWidth*k));
+ const h=Math.max(1,Math.round(im.naturalHeight*k));
+ const c=dibujarNitido(im,w,h,true);
+ let cal=.90,jpg=c.toDataURL('image/jpeg',cal);
+ while(jpg.length>1900000&&cal>.80){cal=+(cal-.03).toFixed(2);jpg=c.toDataURL('image/jpeg',cal);}
+ return jpg;
 }
 $('guardar').onclick=async()=>{
  $('estado').textContent='Optimizando imágenes en 4K…';
@@ -1599,7 +1621,7 @@ leerColor();dibujar();seguir();
   btn.title=cur==='dark'?'Cambiar a modo claro':'Cambiar a modo oscuro';
  };
  sync();
- addEventListener('resize',sync);
+ addEventListener('resize',()=>{sync();pintar();});
  btn.onclick=()=>{
   const cur=temaActual();
   const next=cur==='dark'?'light':'dark';
@@ -1618,7 +1640,8 @@ function baStyle(t){
 };
 function pintarComparadores(){
  const grid=$('ba-grid');if(!grid)return;
- grid.replaceChildren(...data.comparadores.map((item,idx)=>{
+ const listaComp=(!editando&&matchMedia('(max-width:820px)').matches)?data.comparadores.slice(0,2):data.comparadores;
+ grid.replaceChildren(...listaComp.map((item,idx)=>{
   const wrap=document.createElement('div');wrap.className='ba-item';
   const tiene=item.antes&&item.despues;
   wrap.innerHTML=`<div class="ba-box" role="slider" tabindex="0" aria-label="Comparador antes y después: ${esc(item.t)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
