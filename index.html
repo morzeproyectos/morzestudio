@@ -33,9 +33,10 @@
  nav .nav-links.open{transform:translateX(0)}
  nav .nav-links a{width:100%;padding:11px 4px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);font-size:13px}
  nav .nav-links a:last-of-type{border-bottom:0}
- .nav-backdrop{position:fixed;inset:0;width:100vw;height:100dvh;background:rgba(0,0,0,.38);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);z-index:35;opacity:0;pointer-events:none;touch-action:none;transition:opacity .25s}
+ .nav-backdrop{position:fixed;inset:0;width:100vw;height:100dvh;background:rgba(0,0,0,.38);z-index:35;opacity:0;pointer-events:none;touch-action:none;transition:opacity .25s}
  .nav-backdrop.open{display:block;opacity:1;pointer-events:auto}
  body.menu-open{overflow:hidden;touch-action:none}
+ body.menu-open .topbar{z-index:45}
  body.menu-open main,body.menu-open footer,body.menu-open .flotantes{pointer-events:none!important}
 }
 
