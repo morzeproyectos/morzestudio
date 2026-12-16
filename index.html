@@ -2109,7 +2109,17 @@ setInterval(() => {
 (function(){
  const btn=$('menubtn'),links=$('navlinks'),bg=$('navbackdrop');
  if(!btn||!links||!bg)return;
+
+ // Mover el backdrop al body evita que quede atrapado en el z-index del header
+ document.body.appendChild(bg);
+
  let bloqueandoClick=false;
+ const bloquearMomentaneamente=()=>{
+  bloqueandoClick=true;
+  clearTimeout(bloquearMomentaneamente._t);
+  bloquearMomentaneamente._t=setTimeout(()=>{bloqueandoClick=false;},450);
+ };
+
  const toggle=(forzar)=>{
   const abrir=typeof forzar==='boolean'?forzar:!links.classList.contains('open');
   links.classList.toggle('open',abrir);
@@ -2117,32 +2127,43 @@ setInterval(() => {
   document.body.classList.toggle('menu-open',abrir);
   btn.setAttribute('aria-expanded',String(abrir));
   btn.textContent=abrir?'✕ Cerrar':'☰ Menú';
-  if(!abrir){
-   bloqueandoClick=true;
-   setTimeout(()=>{bloqueandoClick=false;},400);
-  }
+  if(!abrir)bloquearMomentaneamente();
  };
+
  const cerrarSinPasar=(e)=>{
   if(!links.classList.contains('open'))return;
   e.preventDefault();
   e.stopPropagation();
+  if(e.stopImmediatePropagation)e.stopImmediatePropagation();
   toggle(false);
  };
+
  btn.onclick=(e)=>{e.stopPropagation();toggle();};
- bg.addEventListener('touchstart',cerrarSinPasar,{passive:false});
- bg.addEventListener('pointerdown',cerrarSinPasar);
+
+ // Cerrar en touchend/click (nunca desmontar en touchstart para que no pase el click sintetizado)
+ bg.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();},{passive:false});
+ bg.addEventListener('touchend',cerrarSinPasar,{passive:false});
  bg.addEventListener('click',cerrarSinPasar);
- document.addEventListener('click',e=>{
-  if(bloqueandoClick&&!e.target.closest('#menubtn')){
-   e.preventDefault();
-   e.stopPropagation();
-   return;
-  }
-  if(links.classList.contains('open')&&!links.contains(e.target)&&!btn.contains(e.target)){
-   cerrarSinPasar(e);
-  }
- },true);
- links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>toggle(false)));
+
+ // Escudo global en fase de captura: absorbe cualquier click/touch residual sobre el fondo
+ ['click','pointerup','touchend'].forEach(ev=>{
+  document.addEventListener(ev,e=>{
+   if(bloqueandoClick&&!e.target.closest('#menubtn')){
+    e.preventDefault();
+    e.stopPropagation();
+    if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+    return;
+   }
+   if(links.classList.contains('open')&&!links.contains(e.target)&&!btn.contains(e.target)){
+    cerrarSinPasar(e);
+   }
+  },true);
+ });
+
+ links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
+  bloquearMomentaneamente();
+  toggle(false);
+ }));
  addEventListener('keydown',e=>{if(e.key==='Escape'&&links.classList.contains('open'))toggle(false)});
 })();
 </script>
