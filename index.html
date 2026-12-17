@@ -869,7 +869,15 @@ function visorBind(l,ini=0,tituloObra='Morze-Studio'){
   i=(n+l.length)%l.length;
   const nomImg=(l[i].t||tituloObra||'Morze-Studio')+(l.length>1?'-'+(i+1):'');
   box.innerHTML=mediaHTML(l[i].src,l[i].t||'');
-  const im=box.querySelector('img');if(im)im.onclick=()=>ampliar(l[i].src,nomImg,1,l.map((x,k)=>({src:x.src,nombre:(x.t||tituloObra||'Morze-Studio')+(l.length>1?'-'+(k+1):''),obraTitulo:tituloObra})),i);
+  const im=box.querySelector('img');if(im){
+   im.onclick=()=>ampliar(l[i].src,nomImg,1,l.map((x,k)=>({src:x.src,nombre:(x.t||tituloObra||'Morze-Studio')+(l.length>1?'-'+(k+1):''),obraTitulo:tituloObra})),i);
+   if(l[i].src&&!esVideo(l[i].src)&&!esPdf(l[i].src)){
+    const _origSrc=l[i].src;
+    obtenerUrlConMarca(_origSrc).then(wmUrl=>{
+     if(im.isConnected&&wmUrl&&wmUrl!==hdUrl(_origSrc))im.src=wmUrl;
+    });
+   }
+  }
   const preloadIdx=k=>{
    const item=l[(k+l.length)%l.length];
    if(item&&item.src&&!esVideo(item.src)&&!esPdf(item.src)){
@@ -993,7 +1001,15 @@ function visorBindEn(root,l,ini=0,onBorde=null,tituloObra='Morze-Studio'){
   i=(n+l.length)%l.length;
   const nomImg=(l[i].t||tituloObra||'Morze-Studio')+(l.length>1?'-'+(i+1):'');
   box.innerHTML=mediaHTML(l[i].src,l[i].t||'');
-  const im=box.querySelector('img');if(im)im.onclick=()=>ampliar(l[i].src,nomImg,1,l.map((x,k)=>({src:x.src,nombre:(x.t||tituloObra||'Morze-Studio')+(l.length>1?'-'+(k+1):''),obraTitulo:tituloObra})),i);
+  const im=box.querySelector('img');if(im){
+   im.onclick=()=>ampliar(l[i].src,nomImg,1,l.map((x,k)=>({src:x.src,nombre:(x.t||tituloObra||'Morze-Studio')+(l.length>1?'-'+(k+1):''),obraTitulo:tituloObra})),i);
+   if(l[i].src&&!esVideo(l[i].src)&&!esPdf(l[i].src)){
+    const _origSrc=l[i].src;
+    obtenerUrlConMarca(_origSrc).then(wmUrl=>{
+     if(im.isConnected&&wmUrl&&wmUrl!==hdUrl(_origSrc))im.src=wmUrl;
+    });
+   }
+  }
   const preloadIdx=k=>{
    const item=l[(k+l.length)%l.length];
    if(item&&item.src&&!esVideo(item.src)&&!esPdf(item.src)){
@@ -1112,8 +1128,8 @@ async function aplicarMarcaDeAgua(canvas,ctx){
  const logo=await obtenerLogoMarca();
  if(!logo)return;
  const W=canvas.width,H=canvas.height;
- const radio=Math.max(26,Math.min(82,Math.round(Math.min(W,H)*0.055)));
- const margen=Math.round(radio*0.55);
+ const radio=Math.max(42,Math.min(130,Math.round(Math.min(W,H)*0.088)));
+ const margen=Math.round(radio*0.5);
  const cx=W-radio-margen,cy=H-radio-margen;
  ctx.save();
  ctx.shadowColor='rgba(0,0,0,0.28)';
@@ -1132,6 +1148,34 @@ async function aplicarMarcaDeAgua(canvas,ctx){
  const dw=nw*k,dh=nh*k;
  ctx.drawImage(logo,cx-dw/2,cy-dh/2,dw,dh);
  ctx.restore();
+}
+const _wmUrlCache=new Map();
+async function obtenerUrlConMarca(src){
+ if(!src||esVideo(src)||esPdf(src))return src;
+ const key=hdUrl(src);
+ if(_wmUrlCache.has(key))return _wmUrlCache.get(key);
+ try{
+  const im=new Image();
+  if(!key.startsWith('data:'))im.crossOrigin='anonymous';
+  im.src=key;
+  await im.decode();
+  const w=im.naturalWidth||1920,h=im.naturalHeight||1080;
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const g=c.getContext('2d');
+  g.fillStyle='#ffffff';
+  g.fillRect(0,0,w,h);
+  g.imageSmoothingEnabled=true;
+  g.imageSmoothingQuality='high';
+  g.drawImage(im,0,0,w,h);
+  await aplicarMarcaDeAgua(c,g);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.95));
+  if(!blob)return key;
+  const url=URL.createObjectURL(blob);
+  _wmUrlCache.set(key,url);
+  return url;
+ }catch{
+  return key;
+ }
 }
 async function descargarProyectoCompletoPDF(listaFotos,tituloObra='Morze-Studio',btnEl=null){
  const imgs=(listaFotos||[]).filter(x=>x&&x.src&&!esVideo(x.src)&&!esPdf(x.src));
@@ -1251,7 +1295,11 @@ function renderZoomActual(){
  zoomNombreActual=item.nombre||'Morze-Studio-4K';
  zImg.onload=()=>ajustar();
  zImg.style.width='';
- zImg.src=hdUrl(item.src);
+ const _zSrc=item.src;
+ zImg.src=hdUrl(_zSrc);
+ obtenerUrlConMarca(_zSrc).then(wmUrl=>{
+  if(zoomSrcActual===_zSrc&&wmUrl&&wmUrl!==hdUrl(_zSrc))zImg.src=wmUrl;
+ });
  if(zImg.complete&&zImg.naturalWidth)ajustar();
  const multi=zLista.length>1;
  const izq=$('z-izq'),der=$('z-der'),aviso=$('z-aviso');
