@@ -352,18 +352,24 @@ dialog#ficha .vinc-card-preview{border-radius:14px}
 }
 
 /* === PARCHES DE RENDIMIENTO, UI Y ZOOM === */
-dialog:not(#ficha):not(#zoom){
- width:min(860px,calc(100% - 32px));
- max-height:90vh;
- overflow:auto;
+dialog:not(#ficha):not(#zoom),
+body.editando dialog#ficha{
+ width:min(680px,calc(100% - 32px));
+ max-height:86vh;
+ overflow-y:auto;
+ overflow-x:hidden;
  border:1px solid var(--line);
  border-radius:16px;
- padding:28px 34px 32px;
+ padding:26px 28px 28px;
  background:var(--bg);
  color:var(--fg);
  box-shadow:0 24px 64px rgba(0,0,0,.35);
  box-sizing:border-box;
 }
+body.editando dialog#ficha>*:first-child{margin-top:0}
+body.editando dialog#ficha input,
+body.editando dialog#ficha textarea,
+body.editando dialog#ficha select{max-width:100%;box-sizing:border-box}
 dialog:not(#ficha):not(#zoom) input,
 dialog:not(#ficha):not(#zoom) textarea,
 dialog:not(#ficha):not(#zoom) select{
@@ -853,7 +859,7 @@ function visorHTML(l,plano,alt,ini=0,linked=null){
  const m=l.length>1,hasStrip=m||!!linked,c=plano?' plano':'';
  const nextStripHTML=linked?`<button type="button" class="vinc-mini-next" data-ir-cont title="Ver más del proyecto: ${esc(linked.t)}"><div class="vinc-mini-next-thumb">${linked.img?`<img src="${esc(linked.img)}" alt="" loading="lazy" decoding="async">`:''}<span class="vinc-mini-next-plus">+</span></div><span>Ver más del proyecto</span></button>`:'';
  const esImgIni=!esVideo(l[k].src)&&!esPdf(l[k].src);
- return `<div class="visor${hasStrip?'':' solo'}"><div class="vizq"><div class="vmain"><div class="img${c}">${mediaHTML(l[k].src,l[k].t||alt)}</div>${m?`<button type="button" class="flecha izq" aria-label="Imagen anterior">${FL('M15 5l-7 7 7 7')}</button><button type="button" class="flecha der" aria-label="Imagen siguiente">${FL('M9 5l7 7-7 7')}</button>`:''}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap"><p class="vcap" style="margin:0"${l[k].t?'':' hidden'}>${esc(l[k].t||'')}</p><button type="button" class="btn-share-obra v-dl-jpg" style="margin-left:auto;padding:5px 10px;font-size:12px"${esImgIni?'':' hidden'}>↓ Descargar JPG</button></div></div>${hasStrip?`<div class="tiras"><div>${l.map((x,n)=>`<button type="button" class="mini${esVideo(x.src)?' mini-vid':''}" aria-label="Ver elemento ${n+1}" aria-current="${n===k}">${esVideo(x.src)?`<video src="${esc(x.src)}" muted playsinline preload="metadata" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block"></video>`:esPdf(x.src)?`<div class="mini-pdf">PDF</div>`:`<img src="${esc(x.src)}" alt="" loading="lazy" decoding="async">`}</button>`).join('')}${nextStripHTML}</div></div>`:''}</div>`;
+ return `<div class="visor${hasStrip?'':' solo'}"><div class="vizq"><div class="vmain"><div class="img${c}">${mediaHTML(l[k].src,l[k].t||alt)}</div>${m?`<button type="button" class="flecha izq" aria-label="Imagen anterior">${FL('M15 5l-7 7 7 7')}</button><button type="button" class="flecha der" aria-label="Imagen siguiente">${FL('M9 5l7 7-7 7')}</button>`:''}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap"><p class="vcap" style="margin:0"${l[k].t?'':' hidden'}>${esc(l[k].t||'')}</p><div style="display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap"><button type="button" class="btn-share-obra v-dl-jpg" style="padding:5px 10px;font-size:12px"${esImgIni?'':' hidden'}>↓ Descargar JPG</button><button type="button" class="btn-share-obra v-dl-pdf" style="padding:5px 10px;font-size:12px">↓ Descargar PDF</button></div></div></div>${hasStrip?`<div class="tiras"><div>${l.map((x,n)=>`<button type="button" class="mini${esVideo(x.src)?' mini-vid':''}" aria-label="Ver elemento ${n+1}" aria-current="${n===k}">${esVideo(x.src)?`<video src="${esc(x.src)}" muted playsinline preload="metadata" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block"></video>`:esPdf(x.src)?`<div class="mini-pdf">PDF</div>`:`<img src="${esc(x.src)}" alt="" loading="lazy" decoding="async">`}</button>`).join('')}${nextStripHTML}</div></div>`:''}</div>`;
 }
 function visorBind(l,ini=0,tituloObra='Morze-Studio'){
  const v=ficha.querySelector('.visor');if(!v)return;
@@ -875,6 +881,11 @@ function visorBind(l,ini=0,tituloObra='Morze-Studio'){
    const esImg=!esVideo(l[i].src)&&!esPdf(l[i].src);
    dlBtn.hidden=!esImg;
    dlBtn.onclick=()=>descargarComoJpg(l[i].src,nomImg,dlBtn);
+  }
+  if(pdfBtn){
+   const tieneImgs=l.some(x=>x&&x.src&&!esVideo(x.src)&&!esPdf(x.src));
+   pdfBtn.hidden=!tieneImgs;
+   pdfBtn.onclick=()=>descargarProyectoCompletoPDF(l,tituloObra,pdfBtn);
   }
   cap.textContent=l[i].t||'';cap.hidden=!l[i].t;
   minis.forEach((b,k)=>b.setAttribute('aria-current',k===i));
@@ -972,7 +983,7 @@ function renderBloqueObra(o,imgIdx=0,navItem=null,esContinuacion=false,visitados
 
 function visorBindEn(root,l,ini=0,onBorde=null,tituloObra='Morze-Studio'){
  const v=root.querySelector('.visor');if(!v)return;
- const box=v.querySelector('.vmain .img'),cap=v.querySelector('.vcap'),dlBtn=v.querySelector('.v-dl-jpg'),minis=[...v.querySelectorAll('.mini')],main=v.querySelector('.vmain');
+ const box=v.querySelector('.vmain .img'),cap=v.querySelector('.vcap'),dlBtn=v.querySelector('.v-dl-jpg'),pdfBtn=v.querySelector('.v-dl-pdf'),minis=[...v.querySelectorAll('.mini')],main=v.querySelector('.vmain');
  let i=Math.min(Math.max(0,ini),l.length-1);
  const ir=(n,desdeBorde=false)=>{
   if(!desdeBorde&&onBorde){
@@ -994,6 +1005,11 @@ function visorBindEn(root,l,ini=0,onBorde=null,tituloObra='Morze-Studio'){
    const esImg=!esVideo(l[i].src)&&!esPdf(l[i].src);
    dlBtn.hidden=!esImg;
    dlBtn.onclick=()=>descargarComoJpg(l[i].src,nomImg,dlBtn);
+  }
+  if(pdfBtn){
+   const tieneImgs=l.some(x=>x&&x.src&&!esVideo(x.src)&&!esPdf(x.src));
+   pdfBtn.hidden=!tieneImgs;
+   pdfBtn.onclick=()=>descargarProyectoCompletoPDF(l,tituloObra,pdfBtn);
   }
   cap.textContent=l[i].t||'';cap.hidden=!l[i].t;
   minis.forEach((b,k)=>b.setAttribute('aria-current',k===i));
@@ -1143,7 +1159,6 @@ async function descargarProyectoCompletoPDF(listaFotos,tituloObra='Morze-Studio'
    g.fillStyle='#ffffff';g.fillRect(0,0,w,h);
    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
    g.drawImage(im,0,0,w,h);
-  await aplicarMarcaDeAgua(c,g);
    await aplicarMarcaDeAgua(c,g);
    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.90));
    pageImgs.push({bytes:new Uint8Array(await blob.arrayBuffer()),w,h});
@@ -1214,6 +1229,7 @@ async function descargarComoJpg(src,nombreBase='Morze-Studio-4K',btnEl=null){
   g.imageSmoothingEnabled=true;
   g.imageSmoothingQuality='high';
   g.drawImage(im,0,0,w,h);
+  await aplicarMarcaDeAgua(c,g);
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.95));
   if(!blob)throw new Error('No se pudo exportar JPG');
   const cleanName=String(nombreBase||'Morze-Studio-4K').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9_-]+/gi,'-').replace(/^-|-$/g,'')||'Morze-Studio-4K';
