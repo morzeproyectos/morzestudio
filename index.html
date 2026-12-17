@@ -350,6 +350,105 @@ dialog#ficha .vinc-card-preview{border-radius:14px}
   width:112px;
  }
 }
+
+/* === PARCHES DE RENDIMIENTO, UI Y ZOOM === */
+dialog:not(#ficha):not(#zoom){
+ width:min(860px,calc(100% - 32px));
+ max-height:90vh;
+ overflow:auto;
+ border:1px solid var(--line);
+ border-radius:16px;
+ padding:28px 34px 32px;
+ background:var(--bg);
+ color:var(--fg);
+ box-shadow:0 24px 64px rgba(0,0,0,.35);
+ box-sizing:border-box;
+}
+dialog:not(#ficha):not(#zoom) input,
+dialog:not(#ficha):not(#zoom) textarea,
+dialog:not(#ficha):not(#zoom) select{
+ max-width:100%;
+ box-sizing:border-box;
+}
+dialog#ficha .tiras{
+ position:relative;
+ min-height:0;
+ width:100%;
+ padding-inline:2px;
+ box-sizing:border-box;
+}
+dialog#ficha .tiras>div{
+ position:relative;
+ inset:auto;
+ display:flex;
+ flex-direction:row;
+ gap:10px;
+ overflow-x:auto;
+ overflow-y:hidden;
+ -webkit-overflow-scrolling:touch;
+ overscroll-behavior-x:contain;
+ scroll-snap-type:x proximity;
+ will-change:scroll-position;
+ transform:translateZ(0);
+ padding:4px 2px 8px;
+ scrollbar-width:thin;
+}
+dialog#ficha .mini{
+ flex:0 0 128px;
+ width:128px;
+ border-radius:8px;
+ overflow:hidden;
+ border:2px solid transparent;
+ opacity:.72;
+ contain:layout paint;
+ transform:translateZ(0);
+ scroll-snap-align:start;
+ transition:opacity .15s,border-color .15s;
+}
+dialog#ficha .mini:hover{opacity:1}
+dialog#ficha .mini[aria-current="true"]{
+ border-color:var(--accent);
+ opacity:1;
+ box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 22%,transparent);
+}
+dialog#ficha .mini img{
+ width:100%;
+ aspect-ratio:4/3;
+ object-fit:cover;
+ display:block;
+ backface-visibility:hidden;
+ transform:translateZ(0);
+}
+dialog#ficha .v-dl-jpg,
+dialog#ficha .v-dl-pdf{
+ padding:4px 9px!important;
+ font-size:11.5px!important;
+ border-radius:999px;
+}
+@media (max-width:820px){
+ dialog#ficha .mini{
+  flex:0 0 122px;
+  width:122px;
+ }
+}
+#zoom .z-flecha{
+ position:fixed;top:50%;transform:translateY(-50%);
+ width:48px;height:48px;border-radius:50%;border:0;
+ background:rgba(16,20,22,.65);color:#fff;font-size:28px;line-height:1;
+ display:grid;place-items:center;cursor:pointer;z-index:10;
+}
+#zoom .z-flecha:hover{background:rgba(0,112,122,.9)}
+#zoom .z-flecha.izq{left:14px}
+#zoom .z-flecha.der{right:14px}
+#z-aviso{
+ position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+ background:rgba(0,112,122,.92);color:#fff;padding:8px 16px;border-radius:999px;
+ font:500 13px var(--body);z-index:10;box-shadow:0 6px 20px rgba(0,0,0,.35);
+ white-space:nowrap;
+ max-width:calc(100vw - 32px);
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
 </style>
 <script defer="" src="https://www.googletagmanager.com/gtag/js?id=G-SLZWF62K7E" data-seo=""></script>
 <script id="ga4" data-seo="">
@@ -453,7 +552,7 @@ dialog#ficha .vinc-card-preview{border-radius:14px}
 </footer>
 </div>
 <dialog id="ficha"></dialog>
-<dialog id="zoom" aria-label="Imagen ampliada"><div id="z-caja"><img id="z-img" alt=""></div><div id="z-botones"><button id="z-jpg" aria-label="Descargar imagen en JPG 4K" title="Descargar imagen en JPG 4K">↓ JPG</button><button id="z-menos" aria-label="Alejar">−</button><button id="z-mas" aria-label="Acercar">+</button><button id="z-cerrar">Cerrar</button></div></dialog>
+<dialog id="zoom" aria-label="Imagen ampliada"><div id="z-caja"><img id="z-img" alt=""></div><button id="z-izq" class="z-flecha izq" aria-label="Foto anterior" hidden>‹</button><button id="z-der" class="z-flecha der" aria-label="Foto siguiente" hidden>›</button><div id="z-aviso" hidden></div><div id="z-botones"><button id="z-jpg" aria-label="Descargar imagen en JPG 4K" title="Descargar imagen en JPG 4K">↓ JPG</button><button id="z-menos" aria-label="Alejar">−</button><button id="z-mas" aria-label="Acercar">+</button><button id="z-cerrar">Cerrar</button></div></dialog>
 <div class="flotantes"><a id="wa" class="wa" href="https://wa.me/5493518154146?text=Hola%2C%20vi%20tu%20portfolio%20y%20quiero%20consultarte%20por%20un%20proyecto." target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-4.9A9 9 0 1 1 8 19.35L3 21z"></path><g transform="translate(6.6 6.4) scale(.45)" stroke-width="2.6"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.8 2z"></path></g></svg></a><button type="button" id="pdfbtn" class="pdf-btn" aria-label="Descargar portfolio en PDF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg><span>Portfolio en PDF</span></button></div>
 <div id="barra" hidden=""><span id="estado" role="status"></span><button id="editar">Editar</button><button id="seguir-ed" hidden="" style="border-color:var(--accent);color:var(--accent)">✎ Seguir editando publicación</button><button id="nueva" hidden="">+ Proyecto</button><button id="secciones" hidden="">Secciones</button><button id="publicar" class="btn" hidden="">Publicar ahora</button><button id="autoguardado" hidden="">Autoguardado (5m): ON</button><button id="configdrive" hidden="">Conectar Drive</button><button id="importar" hidden="">Importar</button><button id="guardar" hidden="">Descargar HTML</button><button id="compartir" hidden="">Imagen para compartir</button><button id="carpetas" hidden="">Descargar en carpetas</button><button id="dl-sitemap" hidden="">Descargar sitemap.xml</button><button id="salirdev">Salir modo dev</button></div>
 </template>
@@ -475,7 +574,7 @@ Implantado en el bosque de Mar Azul, Buenos Aires, este proyecto nace como un ge
 
 La materialidad cálida y la geometría precisa buscan fundirse con el paisaje, generando un espacio íntimo, silencioso y contenido, pensado para habitarlo unos días, desconectarse.
  · MAR AZUL, BUENOS AIRES · 2024 · PROYECTISTA · INDEPENDIENTE · REFUGIO A MEDIDA · 2D · V-RAY + SKETCHUP</p></li><li><h3>Proyecto Mercado barrial - pueyrredon — Proyectos</h3><p>Morze Studio · BARRIO PUEYRREDON · 2023 · PROYECTISTA · MERCADO BARRIAL · 1C</p></li><li><h3>VIVIENDA EN LA PAMPA — Renders</h3><p>Morze Studio</p></li><li><h3>Proyecto Mercado barrial - pueyrredon — Renders</h3><p>Morze Studio · 1er año arquitectura - 2023</p></li><li><h3>Arco de Washington Square — Croquis</h3><p>Morze Studio</p></li><li><h3>VESSEL — Croquis</h3><p>Morze Studio</p></li><li><h3>USACH - CHILE V2 — Croquis</h3><p>Morze Studio</p></li><li><h3>USACH - CHILE  — Croquis</h3><p>Morze Studio</p></li><li><h3>CATEDRAL CORDOBA — Croquis</h3><p>Morze Studio</p></li><li><h3>One High Line — Croquis</h3><p>Morze Studio</p></li><li><h3>edificio monserrat — Croquis</h3><p>Morze Studio</p></li><li><h3>PUBLIC LIBRARY — Croquis</h3><p>Morze Studio</p></li><li><h3>UN LUGAR EN JAPON — Croquis</h3><p>Morze Studio</p></li><li><h3>Edificio Kavanagh — Croquis</h3><p>Morze Studio</p></li><li><h3>PARQUE LAS HERAS — Croquis</h3><p>Morze Studio</p></li><li><h3>FRONTON — Croquis</h3><p>Morze Studio</p></li><li><h3>OCULUS NY — Croquis</h3><p>Morze Studio</p></li><li><h3>Iglesia de los Capuchinos — Croquis</h3><p>Morze Studio</p></li><li><h3>Governors Island — Croquis</h3><p>Morze Studio</p></li><li><h3>Bryant Park — Croquis</h3><p>Morze Studio</p></li><li><h3>CENTRAL PARK — Croquis</h3><p>Morze Studio</p></li><li><h3>brooklyn bridge — Croquis</h3><p>Morze Studio</p></li><li><h3>woolworth Building — Croquis</h3><p>Morze Studio</p></li><li><h3>Municipal Building — Croquis</h3><p>Morze Studio</p></li><li><h3>st patrick&#39;s cathedral — Croquis</h3><p>Morze Studio</p></li><li><h3>Puente de Brooklyn  — Croquis</h3><p>Morze Studio</p></li></ul></section><section><h2>Servicios de arquitectura, modelado 3D y renders en Córdoba</h2><ul><li><h3>Renders y modelado 3D</h3><p>Interiores y exteriores realistas. 2 a 3 días.</p></li><li><h3>Plano a 3D</h3><p>De CAD o PDF a modelo 3D. 2 a 5 días.</p></li><li><h3>Objetos en SketchUp</h3><p>Mobiliario y piezas a medida. 1 a 3 días.</p></li></ul><p>Cada trabajo incluye hasta 2 rondas de correcciones.</p></section><section><h2>Sobre el estudio · Jeremias Perez Campos (FAUD UNC, Córdoba)</h2><p>Soy Jeremias, estudiante de 5to año de Arquitectura en la FAUD/UNC, Córdoba. Trabajo con SketchUp, AutoCAD, Revit, D5 Render, V-Ray y Photoshop.</p></section><footer><h2>Contacto Morze Studio Córdoba</h2><p>Estudio de arquitectura y renders 3D en Córdoba Capital, Argentina · morzeproyectos@gmail.com · +54 9 351 815 4146</p></footer></main></div>
-<script type="application/json" id="data">{"obras": [{"t": "Conjunto de viviendas - 2do arquitectura", "c": "Proyectos", "d": "Domestico colectivo", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/152mU5DZ6A_hT3Pnu5x4JNEW5lD86A98a=s0", "id": "pub_hzjkz16i_mxqjhiga", "fotos": [{"src": "https://lh3.googleusercontent.com/d/1iXdfdQWGBDFPXau8gK7YUA-ngboacPp-=s0", "tags": [], "t": "CDVPB7.1-Model", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1cdKvvueMoQB4F7NOWv0EC1VA3v44IXBs=s0", "tags": [], "t": "CDVPA7.1-Model", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1L_mbuO4mhiN2CrqmOEtW1l1F1OHLLvCg=s0", "tags": [], "t": "CDVCORTES7.1-Model", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1h7NYHOxQM2yD8mVO2lGF43pBfo6m1mf8=s0", "tags": [], "t": "CDVCORTEFACHADA7.1-Model", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1AXdaG7ZCqlb3-Ne0ETMt__CaY_jMR-H6=s0", "tags": [], "t": "CDVVISTAS71-Model", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1hMd-ujoww7g6fO6B2b7-fZnEix7OKKfu=s0", "tags": [], "t": "CDVPLANIMETRIA7.1-Model", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1cf9gcVXDffiXDvN5Nn5UJ6UXxtUAeCOY=s0", "tags": [], "t": "CDVPT7.1-Model", "d": ""}], "ficha": {"ubicacion": "cordoba, capital", "anio": "2024", "rol": "proyectista", "programa": "conjunto residencial colectivo", "docente": "2D", "software": "autocad, photoshop"}, "fav": false, "vinculada": ""}, {"t": "Una pequeña casa urbana - 2do arquitectura", "c": "Proyectos", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1IljTchYVStUUWf8xoq_Glqr7fPGahDeh=s0", "id": "pub_80qkb8p7_mxqj5ijf", "fotos": [{"src": "https://lh3.googleusercontent.com/d/1TfA7Q5bQ-WlGX4Rs5h1QuNcvYZgJojdI=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1HiXDfE0PM3Jlefn_TlZfNNxhCbFNjXA-=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1x9XnSqJ3GgGY7fE_Iy056aWbwtDJEZsC=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/10_T37TyEGa--3MTxPc4LJmvyHMJVgQlT=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1NNu62ustcyMpZNI5ySkBTvYEtaHBKqH3=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/15RcrwzrWi26vFksNwI_Upgix3Mv3P8-t=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1vj0IRIDzTL9qNye8Pn8FXEj06kiYKrCu=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/16PPr2pxaIIL7mY_HC62haPT0ExRZuAx3=s0", "tags": ["Cortes constructivos"], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1Vz63l3ixdZKWhyaOkt7Yu7tCqG24xEaR=s0", "tags": ["Cortes constructivos"], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1ss656hdum_JkZfj9f7wQVpxd6mjVLS9O=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1F2JnD_xh6DIKLDw78p4X7npwfsrDS1sR=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1zkas1Fz7rBSQWw6-Dg136MjriSFEzeTc=s0", "tags": [], "t": "", "d": ""}], "ficha": {"ubicacion": "barrio bella vista", "anio": "2024", "rol": "proyectista", "programa": "vivienda", "docente": "2D", "software": "autocad"}, "fav": false, "vinculada": ""}, {"t": "Proyecto PH - 3ro arquitectura", "c": "Proyectos", "d": "Este proyecto nace a partir del estudio del CUPJ, un edificio proyectado por Mario Pani en México.\n\nUn conjunto habitacional que el tiempo, los sismos y las fallas estructurales dejaron en pausa.\n\nEl desafío fue reconstruirlo a partir de planos e imágenes, para luego evolucionarlo: potenciar su idea original y llevarla a una versión contemporánea, con soluciones prácticas y eficientes.\n\nplanos + renders\n\ncolaboradores:\nconstanza real\nmilagros delgado\njeremias perez campos", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1B0JT8tnLgjkP3czrFPArENhDwa37ibwM=s0", "id": "pub_k7q4tqmo_mxqiu7tb", "fotos": [{"src": "https://lh3.googleusercontent.com/d/1wwgCsJ98SxLuTxUwGD912e8zADT0gf4f=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1AkRMSOBAOc95iAlngEM3xncVyjT0IlRo=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1yPzPmJLBkvN3s3fqh-lGC4nV8EzoJ37t=s0", "tags": ["Cortes constructivos"], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1viMNHEjTvgz_Xq18lr44BEESf0a3dZT-=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1q0D5Dhx6SfuDD7V2eaPHlbkFdBnC74lT=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1afzW6xIg-g94TOds9jPWCqcXGR3j39b_=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1pFhUFt4GpT6XSxiWiST3ZRbzPVNz_zSo=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/14kZYg2gPnYQd7Hl2FymN2-e_1B_7RpEF=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/114EGqmpL2k2S10JDDYxdJDs4TfaoPGb6=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1vbHxlV4bil_uvNRrKIlOtW3yi2JsvUiK=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1aQyfdi3gsGaXvlYmd584RjdZ3ktfhHAF=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1UnSE-IAs5ounmCxz3A23lwyy5OZkbk07=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1VGR7tycDmGjSk4CSuQKGSIKMKxm1GQbN=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1y1E6tMBRu5G2bSRf2RMdC1Y8LYZXcyla=s0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1J2MphWKAWTkaKfOncZqfcdd73d-oqn7D=s0", "tags": [], "t": "", "d": ""}], "ficha": {"ubicacion": "mexico", "anio": "2025", "rol": "proyectista", "programa": "Edificio residencial", "docente": "3D", "software": "sketchup, photoshop"}, "fav": true, "vinculada": ""}, {"t": "Torres RI - 3ro arquitectura", "c": "Proyectos", "d": "Torres Ri se plantea como una estrategia de intervención urbana frente a las problemáticas de implantación, densificación y proyección a futuro del área central de la ciudad de Córdoba, ubicado sobre la calle Rivera Indarte, entre Humberto 1° y La Rioja. El proyecto aborda la ocupación en altura como una herramienta para optimizar el uso del suelo, mejorar las condiciones ambientales y reconfigurar la relación entre edificio, ciudad y espacio colectivo. El conjunto se compone por dos torres independientes, separadas por un vacío longitudinal en altura que actúa como elemento estructurante del proyecto. Dicho vacío permite organizar las circulaciones, favorecer la ventilación y el asoleamiento, y establecer relaciones visuales tanto hacia el río como hacia el interior de la manzana. Las torres se vinculan mediante pasarelas elevadas, reforzando la continuidad espacial y funcional del conjunto. La propuesta habitacional incorpora unidades con balcones de doble altura, terrazas privadas y terrazas compartidas, entendidas como extensiones del espacio doméstico y como ámbitos de uso colectivo. Estos espacios se articulan con un sistema de áreas comunes orientadas hacia un corazón de manzana de carácter privado/colectivo, integrando superficies verdes y espacios de permanencia. La implantación ocupa el 60% del FOS y alcanza una altura aproximada de 45 metros, desarrollándose en 16 niveles que incluyen subsuelo de estacionamiento, plantas de uso social, niveles de viviendas, terrazas compartidas y privadas, y unidades dúplex con dobles alturas. La organización programática responde a una lógica de superposición de usos que busca equilibrar densidad, habitabilidad y espacio común. En este sentido, Torres Ri propone una forma de densificación que, lejos de la ocupación extensiva del suelo, concentra el crecimiento en altura para liberar superficie a nivel urbano, incorporando servicios y espacios colectivos como parte activa del tejido de la ciudad. \nColaboradores: Perez Campos, Jeremias Y Esteban Alekian", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/13gVAIF4E-sqFs60Kn0ks9d--ApIctuQJ", "id": "pub_83bnper6_mxqhbgyt", "fotos": [{"src": "https://lh3.googleusercontent.com/d/1VMGC3Gq_ux4wFIwBEoOMrkSTgVgg8nKQ", "tags": ["Cortes constructivos"], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1CjCfw4xN1DiELen2imCTiVYAUxdytsmN", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1I0aYj9XvgRoG9wlCn2s9hk97a_gHlYnC", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1I4uhtC8pQXphl7YnstvCCJCjHbKfOy-b", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1oH9mGbBO_T0Lqxp2Hsbr-ki6-2hC5kKH", "tags": [], "t": "Torres_RI-484 (4)-SUBSUELO", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/15Sa2vtXUA5h4u0DebOPVAOi2uhMbud81", "tags": [], "t": "Torres_RI-484 (4)-PB", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1aif3IQFH8-ju0bRWd5IwmtqITDvUjYX5", "tags": [], "t": "Torres_RI-484 (4)-PAR_IMPAR", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1qjWMHJ_txhgjinjvi2-wYH4A1oYiik7R", "tags": [], "t": "Torres_RI-484 (4)-PB-E_P1", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1cT8pRPzyXvHx5hfU9048oqc0Pci7pRaB", "tags": [], "t": "Torres_RI-484 (4)-TERRAZAS", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1vUOMWdA9jKvFmxnjH5dCgXjfQuTKJCml", "tags": [], "t": "Torres_RI-484 (4)-SECTORES", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1iZ_sExSM0YAbScfr0cL_A2nYRpNsRctg", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/17MNG97vzwiPew1B-hS7F35Dm4o1pAha3", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1ZosHtM-GkbBAu8DfBy8VPFHfEhqjthu3", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1jS-sj1bHNHJDEXHnB7WTYfNGQTf0SIrM", "tags": [], "t": "", "d": ""}], "ficha": {"ubicacion": "CORDOBA CAPITAL", "anio": "2025", "rol": "PROYECTISTAS", "programa": "EDIFICIO RESIDENCIAL", "docente": "3D", "software": "V-RAY, SKETCHUP"}, "fav": true, "vinculada": ""}, {"t": "UN REFUGIO A MEDIDA", "c": "Proyectos", "d": "REFUGIO A MEDIDA.\nPROYECTO CATEDRA ARQUITECTURA 2D.\nImplantado en el bosque de Mar Azul, Buenos Aires, este proyecto nace como un gesto de resguardo y pausa. Elevado del terreno para dialogar con la topografía y preservar el suelo natural, el refugio se abre selectivamente hacia el entorno, enmarcando vistas del bosque y orientándose hacia el mar.\n\nLa materialidad cálida y la geometría precisa buscan fundirse con el paisaje, generando un espacio íntimo, silencioso y contenido, pensado para habitarlo unos días, desconectarse.\n", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1O_HUXYjSBH19tjGEmhUPcfHTYEpcz-4X", "id": "pub_jrax7kdo_mxpcgwiv", "fotos": [{"src": "https://lh3.googleusercontent.com/d/1Qmb0QfM0yqf6wEoqJkl8qGPFVinMPAgJ", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1LtGQ7l9GHgAvBOBY9KSE1gErHKF9Wypx", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1Adw9V4Ih0GnL7oWanROIO9oikCFFECI_", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1DZGJe-b4yHq7AsbQwolkUoaxlogEH9xf", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1poJQjRvYd4L1OsJFMB0_-QeRaV_fVU28", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1AF4dNtRH1ShwV_5V4MJnqjNHYm4XUKjR", "tags": [], "t": "", "d": ""}], "ficha": {"ubicacion": "MAR AZUL, BUENOS AIRES", "anio": "2024", "rol": "PROYECTISTA", "equipo": "INDEPENDIENTE", "programa": "REFUGIO A MEDIDA", "docente": "2D", "software": "V-RAY + SKETCHUP"}, "fav": true, "vinculada": ""}, {"t": "Proyecto Mercado barrial - pueyrredon", "c": "Proyectos", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1goxRU9vJzA3kCtMQ6f2r4S2rr4G5prla", "fotos": [{"src": "https://lh3.googleusercontent.com/d/1qmyztyoDHYSQqQnUa1OFDB20uQ7sfvyN", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1rjiUMWUlwFaSECPYrGaMLYhGoNGkpcSG", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1INsBu2zwwZGhDxzCKe7KEUeDKqnLcc-U", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1Q3nNvG8sPkU7Spgs7P6vGSgPU7c3u651", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1iVU9gLapsnxLdZIY-wrmfjz6EWpXVeSx", "tags": [], "t": "", "d": ""}], "ficha": {"ubicacion": "BARRIO PUEYRREDON", "anio": "2023", "rol": "PROYECTISTA", "programa": "MERCADO BARRIAL", "docente": "1C"}, "fav": false, "id": "pub_sfpyj4xo_mxpb10p4", "vinculada": "pub_hq7mfawa_mxpb1236"}, {"t": "VIVIENDA EN LA PAMPA", "c": "Renders", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1H9HKrnxWu4nfCyM_9qpcAx_QphAwfpzp", "fotos": [{"src": "https://lh3.googleusercontent.com/d/1c1uKrKziUx1m2_QGH_oq1f9Mn_MAGIM5", "tags": [], "t": "", "d": ""}], "ficha": {}, "fav": true, "id": "pub_5zwzy4a5_mxpb1236", "vinculada": ""}, {"t": "Proyecto Mercado barrial - pueyrredon", "c": "Renders", "d": "1er año arquitectura - 2023", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1dfR_-ewXIlKhi1l5dAczqWqmR8z8xBTa", "fotos": [{"src": "https://lh3.googleusercontent.com/d/1XIAWmQvPOFfKjqOrTFizp_VUiDor2lr7", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1gTQG4aP1hGbrnMp0EewuxfulVuYF3h8h", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1N5hH_RDb8WeYMEnvN_3iUatpsIZtpRwz", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1J7H3lkAMgQoawXXaYDRhtD1bU3ASDkK0", "tags": [], "t": "", "d": ""}, {"src": "https://lh3.googleusercontent.com/d/1UNnvYSNj4W-d8mclqjMOqu35bJTXAVuF", "tags": [], "t": "", "d": ""}], "ficha": {}, "fav": true, "id": "pub_hq7mfawa_mxpb1236", "vinculada": ""}, {"t": "Arco de Washington Square", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1bFaEtm32CDH_mSn__gvt9hk2imqKKQWy", "fotos": [], "ficha": {}, "fav": false, "id": "pub_oxtrhy7v_mxpb1236"}, {"t": "VESSEL", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1KcvcVeGuwz_8ZPMdfA11Tr0jXpMgthvX", "fotos": [], "ficha": {}, "fav": false, "id": "pub_1vf5ofbp_mxpb1236"}, {"t": "USACH - CHILE V2", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1XVN3znxr2NOg_Hea4U7NFLlOWi30qAU0", "fotos": [], "ficha": {}, "fav": false, "id": "pub_ghehv930_mxpb1236"}, {"t": "USACH - CHILE ", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1LesGE4yO1mxD5cHFq-kzP7FWeO8lLV8L", "fotos": [], "ficha": {}, "fav": false, "id": "pub_snhzk5st_mxpb1236"}, {"t": "CATEDRAL CORDOBA", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1B6eeIgwWV5ohDJ_Z4QYE_EnXygkLjJBm", "fotos": [], "ficha": {}, "fav": false, "id": "pub_ylrkkmuf_mxpb1236"}, {"t": "One High Line", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/11aqPyl0WCMVICtq4XAgKVtVL4gfHTI-z", "fotos": [], "ficha": {}, "fav": false, "id": "pub_3nw804w4_mxpb1236"}, {"t": "edificio monserrat", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1yt_C9Tm2hXSxvW9sbcq6eUdYVlozHPZC", "fotos": [], "ficha": {}, "fav": false, "id": "pub_5b55xy9y_mxpb1236"}, {"t": "PUBLIC LIBRARY", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1hfxGpusFfu-x0G4U2lkBQ3rdxcHBSiqq", "fotos": [], "ficha": {}, "fav": false, "id": "pub_255fgl9a_mxpb1236"}, {"t": "UN LUGAR EN JAPON", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/10UAHzrciWxmHUwIlXzPqACFFti0zKiKC", "fotos": [], "ficha": {}, "fav": false, "id": "pub_kjk6zf8t_mxpb1236"}, {"t": "Edificio Kavanagh", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/12phGodQ01rXZwJlABGWwHRD6JUqYGfBP", "fotos": [], "ficha": {}, "fav": false, "id": "pub_y6obtefg_mxpb1236"}, {"t": "PARQUE LAS HERAS", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1WWDPwUdZzdZ7JzVDSsME70u3gRtRGgV_", "fotos": [], "ficha": {}, "fav": false, "id": "pub_n93ky3yt_mxpb1236"}, {"t": "FRONTON", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1pDEipS-ITM4BfevPjAn8ExFfyLNY0nAR", "fotos": [], "ficha": {}, "fav": false, "id": "pub_7lj0ji8k_mxpb1236"}, {"t": "OCULUS NY", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/15rnE90uGKTBfW5hN459jZjmrYVE7Cmff", "fotos": [], "ficha": {}, "fav": false, "id": "pub_7s9u606b_mxpb1236"}, {"t": "Iglesia de los Capuchinos", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1I3JxK9XUO-pJkEb3gDZun6DV_kl39e1b", "fotos": [], "ficha": {}, "fav": false, "id": "pub_lpmejcur_mxpb1236"}, {"t": "Governors Island", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1W04GykpZ4tbj_PCoEzjbNfRIr8I7bNeP", "fotos": [], "ficha": {}, "fav": true, "id": "pub_2zpmaxp0_mxpb1236", "vinculada": ""}, {"t": "Bryant Park", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1LrMq9s3HeTBUIsAeQ7_l2DAOUvA5kcTs", "fotos": [], "ficha": {}, "fav": false, "id": "pub_e2q2kxkj_mxpb1236"}, {"t": "CENTRAL PARK", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1-mthuuzZS7reR7MoRIM11sEa-ENwh38q", "fotos": [], "ficha": {}, "fav": false, "id": "pub_sntn898e_mxpb1236"}, {"t": "brooklyn bridge", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1XOtuXy_GPJmbTTTB5KvdGl8avH3SbwUH", "fotos": [], "ficha": {}, "fav": false, "id": "pub_yz3clsr5_mxpb1236"}, {"t": "woolworth Building", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1QkvB92P6Wu-77XaSITXRQqo1SqQwFqU8", "fotos": [], "ficha": {}, "fav": false, "id": "pub_4tc4wja1_mxpb1236"}, {"t": "Municipal Building", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1osMVHyR_5K6GQ0MIRS84pRhcqSioVpy-", "fotos": [], "ficha": {}, "fav": true, "id": "pub_4noqqd08_mxpb1236", "vinculada": ""}, {"t": "st patrick's cathedral", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1Y8ZTuXdo648N1GNf3KOSe9S2ZIbwkrHs", "fotos": [], "ficha": {}, "fav": false, "id": "pub_trono6xv_mxpb1236"}, {"t": "Puente de Brooklyn ", "c": "Croquis", "d": "", "m": "Morze Studio", "img": "https://lh3.googleusercontent.com/d/1-qUslh4Dxa1O06hbzrbfNQvh1c3kNvRa", "fotos": [], "ficha": {}, "fav": false, "id": "pub_jj0l2mrx_mxpb1236"}], "slots": {"logo": "https://lh3.googleusercontent.com/d/1vPSZ9drwTA671MR45yeg9uetnd6OtxWV", "estudioimg": "https://lh3.googleusercontent.com/d/1D1UEbSJT9u6Ea-aalyl5t8SFP1ANC5LH", "logopie": "https://lh3.googleusercontent.com/d/1jRnzG-KIJ2smeVj5cQRB8jhqQezicCRf", "hero_h1": "https://lh3.googleusercontent.com/d/1ExDFtSIJSFz4st7mdVXXW6htqwSueXbZ", "hero_h2": "https://lh3.googleusercontent.com/d/1q6t66QK7XCcxBqbFxu-ObJksPMpk4A5o", "hero1": "https://lh3.googleusercontent.com/d/1_9OcfdK-6ukZ4s_SJ8VNmg4z-QOKsSTy", "hero2": "https://lh3.googleusercontent.com/d/11VNMXZAYC5Nk4h3PK_MjPkV-Jk1SmZ1v"}, "comparadores": [{"t": "Renders y modelado 3D", "d": "De modelo base en blanco a iluminación y materialidad fotorrealista.", "antes": "https://lh3.googleusercontent.com/d/1JsoUX_itQ58OH5WTU0VfpOkIqhSg1Bzu", "despues": "https://lh3.googleusercontent.com/d/1CqXCs3RoverDzi1v3y7Qnu6Ddc6ygjJ7", "tB": {"s": 1.02, "x": 0, "y": 0}}, {"t": "Plano a 3D", "d": "De documentación técnica 2D (CAD/PDF) a volumen arquitectónico completo.", "antes": "", "despues": ""}, {"t": "Objetos en SketchUp", "d": "De referencia o boceto a mobiliario y equipamiento modelado al detalle.", "antes": "", "despues": ""}], "testimonios": [{"q": "Excelente interpretación del proyecto y gran sensibilidad con la luz natural. Los renders nos permitieron cerrar la aprobación con el cliente en la primera reunión.", "a": "Estudio de Arquitectura · Córdoba", "r": "Vivienda unifamiliar"}, {"q": "Cumplió con los tiempos pactados y resolvió rápido los ajustes de materialidad. Muy buena comunicación durante todo el proceso.", "a": "Desarrollista Residencial", "r": "Edificio en altura"}, {"q": "Gran nivel de detalle en el modelado 3D y los cortes constructivos. Aporta soluciones gráficas claras y profesionales.", "a": "Colaboración académica · FAUD/UNC", "r": "Proyecto arquitectónico"}], "faqs": [{"q": "¿Qué archivos necesito enviar para pedir un presupuesto?", "a": "Podés enviarnos planos en AutoCAD (.dwg), PDF con medidas, un modelo base en SketchUp/Revit o incluso croquis con referencias de materiales e iluminación."}, {"q": "¿Cuánto tarda la entrega de un proyecto?", "a": "Según la complejidad y cantidad de vistas, los renders y modelados 3D suelen entregarse entre 2 y 5 días hábiles, con instancias previas de revisión de encuadres e iluminación."}, {"q": "¿Cuántas etapas de trabajo y correcciones incluye?", "a": "Cada proyecto cuenta con 4 etapas de producción y revisión antes de la entrega final, manteniendo contacto directo con el responsable del proyecto para definir encuadres, materialidades, iluminación y detalles constructivos."}, {"q": "¿En qué resolución y formato se entregan los renders?", "a": "Entregamos las imágenes finales listas para presentar o publicar en alta resolución (hasta 4K en formato PNG o JPG)."}], "servicios": [{"t": "Renders y modelado 3D", "d": "Interiores y exteriores realistas. 2 a 3 días.", "img": "https://lh3.googleusercontent.com/d/1xzC55MaDq_L2xADCjOVLI60tOUZsCJQv=s0", "ficha": {}, "usarBA": true, "antes": "https://lh3.googleusercontent.com/d/1JsoUX_itQ58OH5WTU0VfpOkIqhSg1Bzu", "despues": "https://lh3.googleusercontent.com/d/1CqXCs3RoverDzi1v3y7Qnu6Ddc6ygjJ7", "tB": {"s": 1.02, "x": 0, "y": 0}}, {"t": "Plano a 3D", "d": "De CAD o PDF a modelo 3D. 2 a 5 días.", "img": "https://lh3.googleusercontent.com/d/160bAruolibnWidDjaKe1ydY2iqqQFwcJ=s0", "ficha": {}, "usarBA": false}, {"t": "Objetos en SketchUp", "d": "Mobiliario y piezas a medida. 1 a 3 días.", "img": "https://lh3.googleusercontent.com/d/1GPwVM7cGNAJVjyXtkWiSnhPkUuqeWhk3=s0", "ficha": {}, "usarBA": false}], "secciones": [{"n": "Proyectos"}, {"n": "Renders"}, {"n": "Cortes constructivos", "plano": true}, {"n": "Croquis", "plano": true}, {"n": "Arte independiente", "plano": true}], "textos": {}, "driveUrl": "https://script.google.com/macros/s/AKfycbz0I8NyVoH3RlFMItDdzKo5GewGFhVqkmc-VZER1i91pRjUFekZ9yU8c_A_z4M1Oj_w/exec", "share": {"url": "https://morzeproyectos.github.io/morzestudio/", "img": "https://lh3.googleusercontent.com/d/1ExDFtSIJSFz4st7mdVXXW6htqwSueXbZ"}}</script>
+<script type="application/json" id="data">{"obras":[{"t":"Conjunto de viviendas - 2do arquitectura","c":"Proyectos","d":"Domestico colectivo","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/152mU5DZ6A_hT3Pnu5x4JNEW5lD86A98a=s0","id":"pub_hzjkz16i_mxqjhiga","fotos":[{"src":"https://lh3.googleusercontent.com/d/1iXdfdQWGBDFPXau8gK7YUA-ngboacPp-=s0","tags":[],"t":"CDVPB7.1-Model","d":""},{"src":"https://lh3.googleusercontent.com/d/1cdKvvueMoQB4F7NOWv0EC1VA3v44IXBs=s0","tags":[],"t":"CDVPA7.1-Model","d":""},{"src":"https://lh3.googleusercontent.com/d/1L_mbuO4mhiN2CrqmOEtW1l1F1OHLLvCg=s0","tags":[],"t":"CDVCORTES7.1-Model","d":""},{"src":"https://lh3.googleusercontent.com/d/1h7NYHOxQM2yD8mVO2lGF43pBfo6m1mf8=s0","tags":[],"t":"CDVCORTEFACHADA7.1-Model","d":""},{"src":"https://lh3.googleusercontent.com/d/1AXdaG7ZCqlb3-Ne0ETMt__CaY_jMR-H6=s0","tags":[],"t":"CDVVISTAS71-Model","d":""},{"src":"https://lh3.googleusercontent.com/d/1hMd-ujoww7g6fO6B2b7-fZnEix7OKKfu=s0","tags":[],"t":"CDVPLANIMETRIA7.1-Model","d":""},{"src":"https://lh3.googleusercontent.com/d/1cf9gcVXDffiXDvN5Nn5UJ6UXxtUAeCOY=s0","tags":[],"t":"CDVPT7.1-Model","d":""}],"ficha":{"ubicacion":"cordoba, capital","anio":"2024","rol":"proyectista","programa":"conjunto residencial colectivo","docente":"2D","software":"autocad, photoshop"},"fav":false,"vinculada":""},{"t":"Una pequeña casa urbana - 2do arquitectura","c":"Proyectos","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1IljTchYVStUUWf8xoq_Glqr7fPGahDeh=s0","id":"pub_80qkb8p7_mxqj5ijf","fotos":[{"src":"https://lh3.googleusercontent.com/d/1TfA7Q5bQ-WlGX4Rs5h1QuNcvYZgJojdI=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1HiXDfE0PM3Jlefn_TlZfNNxhCbFNjXA-=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1x9XnSqJ3GgGY7fE_Iy056aWbwtDJEZsC=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/10_T37TyEGa--3MTxPc4LJmvyHMJVgQlT=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1NNu62ustcyMpZNI5ySkBTvYEtaHBKqH3=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/15RcrwzrWi26vFksNwI_Upgix3Mv3P8-t=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1vj0IRIDzTL9qNye8Pn8FXEj06kiYKrCu=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/16PPr2pxaIIL7mY_HC62haPT0ExRZuAx3=s0","tags":["Cortes constructivos"],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1Vz63l3ixdZKWhyaOkt7Yu7tCqG24xEaR=s0","tags":["Cortes constructivos"],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1ss656hdum_JkZfj9f7wQVpxd6mjVLS9O=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1F2JnD_xh6DIKLDw78p4X7npwfsrDS1sR=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1zkas1Fz7rBSQWw6-Dg136MjriSFEzeTc=s0","tags":[],"t":"","d":""}],"ficha":{"ubicacion":"barrio bella vista","anio":"2024","rol":"proyectista","programa":"vivienda","docente":"2D","software":"autocad"},"fav":false,"vinculada":""},{"t":"Proyecto PH - 3ro arquitectura","c":"Proyectos","d":"Este proyecto nace a partir del estudio del CUPJ, un edificio proyectado por Mario Pani en México.\n\nUn conjunto habitacional que el tiempo, los sismos y las fallas estructurales dejaron en pausa.\n\nEl desafío fue reconstruirlo a partir de planos e imágenes, para luego evolucionarlo: potenciar su idea original y llevarla a una versión contemporánea, con soluciones prácticas y eficientes.\n\nplanos + renders\n\ncolaboradores:\nconstanza real\nmilagros delgado\njeremias perez campos","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1B0JT8tnLgjkP3czrFPArENhDwa37ibwM=s0","id":"pub_k7q4tqmo_mxqiu7tb","fotos":[{"src":"https://lh3.googleusercontent.com/d/1wwgCsJ98SxLuTxUwGD912e8zADT0gf4f=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1AkRMSOBAOc95iAlngEM3xncVyjT0IlRo=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1yPzPmJLBkvN3s3fqh-lGC4nV8EzoJ37t=s0","tags":["Cortes constructivos"],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1viMNHEjTvgz_Xq18lr44BEESf0a3dZT-=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1q0D5Dhx6SfuDD7V2eaPHlbkFdBnC74lT=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1afzW6xIg-g94TOds9jPWCqcXGR3j39b_=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1pFhUFt4GpT6XSxiWiST3ZRbzPVNz_zSo=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/14kZYg2gPnYQd7Hl2FymN2-e_1B_7RpEF=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/114EGqmpL2k2S10JDDYxdJDs4TfaoPGb6=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1vbHxlV4bil_uvNRrKIlOtW3yi2JsvUiK=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1aQyfdi3gsGaXvlYmd584RjdZ3ktfhHAF=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1UnSE-IAs5ounmCxz3A23lwyy5OZkbk07=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1VGR7tycDmGjSk4CSuQKGSIKMKxm1GQbN=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1y1E6tMBRu5G2bSRf2RMdC1Y8LYZXcyla=s0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1J2MphWKAWTkaKfOncZqfcdd73d-oqn7D=s0","tags":[],"t":"","d":""}],"ficha":{"ubicacion":"mexico","anio":"2025","rol":"proyectista","programa":"Edificio residencial","docente":"3D","software":"sketchup, photoshop"},"fav":true,"vinculada":""},{"t":"Torres RI - 3ro arquitectura","c":"Proyectos","d":"Torres Ri se plantea como una estrategia de intervención urbana frente a las problemáticas de implantación, densificación y proyección a futuro del área central de la ciudad de Córdoba, ubicado sobre la calle Rivera Indarte, entre Humberto 1° y La Rioja. El proyecto aborda la ocupación en altura como una herramienta para optimizar el uso del suelo, mejorar las condiciones ambientales y reconfigurar la relación entre edificio, ciudad y espacio colectivo. El conjunto se compone por dos torres independientes, separadas por un vacío longitudinal en altura que actúa como elemento estructurante del proyecto. Dicho vacío permite organizar las circulaciones, favorecer la ventilación y el asoleamiento, y establecer relaciones visuales tanto hacia el río como hacia el interior de la manzana. Las torres se vinculan mediante pasarelas elevadas, reforzando la continuidad espacial y funcional del conjunto. La propuesta habitacional incorpora unidades con balcones de doble altura, terrazas privadas y terrazas compartidas, entendidas como extensiones del espacio doméstico y como ámbitos de uso colectivo. Estos espacios se articulan con un sistema de áreas comunes orientadas hacia un corazón de manzana de carácter privado/colectivo, integrando superficies verdes y espacios de permanencia. La implantación ocupa el 60% del FOS y alcanza una altura aproximada de 45 metros, desarrollándose en 16 niveles que incluyen subsuelo de estacionamiento, plantas de uso social, niveles de viviendas, terrazas compartidas y privadas, y unidades dúplex con dobles alturas. La organización programática responde a una lógica de superposición de usos que busca equilibrar densidad, habitabilidad y espacio común. En este sentido, Torres Ri propone una forma de densificación que, lejos de la ocupación extensiva del suelo, concentra el crecimiento en altura para liberar superficie a nivel urbano, incorporando servicios y espacios colectivos como parte activa del tejido de la ciudad. \nColaboradores: Perez Campos, Jeremias Y Esteban Alekian","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/13gVAIF4E-sqFs60Kn0ks9d--ApIctuQJ","id":"pub_83bnper6_mxqhbgyt","fotos":[{"src":"https://lh3.googleusercontent.com/d/1VMGC3Gq_ux4wFIwBEoOMrkSTgVgg8nKQ","tags":["Cortes constructivos"],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1CjCfw4xN1DiELen2imCTiVYAUxdytsmN","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1I0aYj9XvgRoG9wlCn2s9hk97a_gHlYnC","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1I4uhtC8pQXphl7YnstvCCJCjHbKfOy-b","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1oH9mGbBO_T0Lqxp2Hsbr-ki6-2hC5kKH","tags":[],"t":"Torres_RI-484 (4)-SUBSUELO","d":""},{"src":"https://lh3.googleusercontent.com/d/15Sa2vtXUA5h4u0DebOPVAOi2uhMbud81","tags":[],"t":"Torres_RI-484 (4)-PB","d":""},{"src":"https://lh3.googleusercontent.com/d/1aif3IQFH8-ju0bRWd5IwmtqITDvUjYX5","tags":[],"t":"Torres_RI-484 (4)-PAR_IMPAR","d":""},{"src":"https://lh3.googleusercontent.com/d/1qjWMHJ_txhgjinjvi2-wYH4A1oYiik7R","tags":[],"t":"Torres_RI-484 (4)-PB-E_P1","d":""},{"src":"https://lh3.googleusercontent.com/d/1cT8pRPzyXvHx5hfU9048oqc0Pci7pRaB","tags":[],"t":"Torres_RI-484 (4)-TERRAZAS","d":""},{"src":"https://lh3.googleusercontent.com/d/1vUOMWdA9jKvFmxnjH5dCgXjfQuTKJCml","tags":[],"t":"Torres_RI-484 (4)-SECTORES","d":""},{"src":"https://lh3.googleusercontent.com/d/1iZ_sExSM0YAbScfr0cL_A2nYRpNsRctg","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/17MNG97vzwiPew1B-hS7F35Dm4o1pAha3","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1ZosHtM-GkbBAu8DfBy8VPFHfEhqjthu3","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1jS-sj1bHNHJDEXHnB7WTYfNGQTf0SIrM","tags":[],"t":"","d":""}],"ficha":{"ubicacion":"CORDOBA CAPITAL","anio":"2025","rol":"PROYECTISTAS","programa":"EDIFICIO RESIDENCIAL","docente":"3D","software":"V-RAY, SKETCHUP"},"fav":true,"vinculada":""},{"t":"UN REFUGIO A MEDIDA","c":"Proyectos","d":"REFUGIO A MEDIDA.\nPROYECTO CATEDRA ARQUITECTURA 2D.\nImplantado en el bosque de Mar Azul, Buenos Aires, este proyecto nace como un gesto de resguardo y pausa. Elevado del terreno para dialogar con la topografía y preservar el suelo natural, el refugio se abre selectivamente hacia el entorno, enmarcando vistas del bosque y orientándose hacia el mar.\n\nLa materialidad cálida y la geometría precisa buscan fundirse con el paisaje, generando un espacio íntimo, silencioso y contenido, pensado para habitarlo unos días, desconectarse.\n","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1O_HUXYjSBH19tjGEmhUPcfHTYEpcz-4X","id":"pub_jrax7kdo_mxpcgwiv","fotos":[{"src":"https://lh3.googleusercontent.com/d/1Qmb0QfM0yqf6wEoqJkl8qGPFVinMPAgJ","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1LtGQ7l9GHgAvBOBY9KSE1gErHKF9Wypx","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1Adw9V4Ih0GnL7oWanROIO9oikCFFECI_","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1DZGJe-b4yHq7AsbQwolkUoaxlogEH9xf","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1poJQjRvYd4L1OsJFMB0_-QeRaV_fVU28","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1AF4dNtRH1ShwV_5V4MJnqjNHYm4XUKjR","tags":[],"t":"","d":""}],"ficha":{"ubicacion":"MAR AZUL, BUENOS AIRES","anio":"2024","rol":"PROYECTISTA","equipo":"INDEPENDIENTE","programa":"REFUGIO A MEDIDA","docente":"2D","software":"V-RAY + SKETCHUP"},"fav":true,"vinculada":""},{"t":"Proyecto Mercado barrial - pueyrredon","c":"Proyectos","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1goxRU9vJzA3kCtMQ6f2r4S2rr4G5prla","fotos":[{"src":"https://lh3.googleusercontent.com/d/1qmyztyoDHYSQqQnUa1OFDB20uQ7sfvyN","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1rjiUMWUlwFaSECPYrGaMLYhGoNGkpcSG","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1INsBu2zwwZGhDxzCKe7KEUeDKqnLcc-U","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1Q3nNvG8sPkU7Spgs7P6vGSgPU7c3u651","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1iVU9gLapsnxLdZIY-wrmfjz6EWpXVeSx","tags":[],"t":"","d":""}],"ficha":{"ubicacion":"BARRIO PUEYRREDON","anio":"2023","rol":"PROYECTISTA","programa":"MERCADO BARRIAL","docente":"1C"},"fav":false,"id":"pub_sfpyj4xo_mxpb10p4","vinculada":"pub_hq7mfawa_mxpb1236"},{"t":"VIVIENDA EN LA PAMPA","c":"Renders","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1H9HKrnxWu4nfCyM_9qpcAx_QphAwfpzp","fotos":[{"src":"https://lh3.googleusercontent.com/d/1c1uKrKziUx1m2_QGH_oq1f9Mn_MAGIM5","tags":[],"t":"","d":""}],"ficha":{},"fav":true,"id":"pub_5zwzy4a5_mxpb1236","vinculada":""},{"t":"Proyecto Mercado barrial - pueyrredon","c":"Renders","d":"1er año arquitectura - 2023","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1dfR_-ewXIlKhi1l5dAczqWqmR8z8xBTa","fotos":[{"src":"https://lh3.googleusercontent.com/d/1XIAWmQvPOFfKjqOrTFizp_VUiDor2lr7","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1gTQG4aP1hGbrnMp0EewuxfulVuYF3h8h","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1N5hH_RDb8WeYMEnvN_3iUatpsIZtpRwz","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1J7H3lkAMgQoawXXaYDRhtD1bU3ASDkK0","tags":[],"t":"","d":""},{"src":"https://lh3.googleusercontent.com/d/1UNnvYSNj4W-d8mclqjMOqu35bJTXAVuF","tags":[],"t":"","d":""}],"ficha":{},"fav":true,"id":"pub_hq7mfawa_mxpb1236","vinculada":""},{"t":"Arco de Washington Square","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1bFaEtm32CDH_mSn__gvt9hk2imqKKQWy","fotos":[],"ficha":{},"fav":false,"id":"pub_oxtrhy7v_mxpb1236"},{"t":"VESSEL","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1KcvcVeGuwz_8ZPMdfA11Tr0jXpMgthvX","fotos":[],"ficha":{},"fav":false,"id":"pub_1vf5ofbp_mxpb1236"},{"t":"USACH - CHILE V2","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1XVN3znxr2NOg_Hea4U7NFLlOWi30qAU0","fotos":[],"ficha":{},"fav":false,"id":"pub_ghehv930_mxpb1236"},{"t":"USACH - CHILE ","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1LesGE4yO1mxD5cHFq-kzP7FWeO8lLV8L","fotos":[],"ficha":{},"fav":false,"id":"pub_snhzk5st_mxpb1236"},{"t":"CATEDRAL CORDOBA","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1B6eeIgwWV5ohDJ_Z4QYE_EnXygkLjJBm","fotos":[],"ficha":{},"fav":false,"id":"pub_ylrkkmuf_mxpb1236"},{"t":"One High Line","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/11aqPyl0WCMVICtq4XAgKVtVL4gfHTI-z","fotos":[],"ficha":{},"fav":false,"id":"pub_3nw804w4_mxpb1236"},{"t":"edificio monserrat","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1yt_C9Tm2hXSxvW9sbcq6eUdYVlozHPZC","fotos":[],"ficha":{},"fav":false,"id":"pub_5b55xy9y_mxpb1236"},{"t":"PUBLIC LIBRARY","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1hfxGpusFfu-x0G4U2lkBQ3rdxcHBSiqq","fotos":[],"ficha":{},"fav":false,"id":"pub_255fgl9a_mxpb1236"},{"t":"UN LUGAR EN JAPON","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/10UAHzrciWxmHUwIlXzPqACFFti0zKiKC","fotos":[],"ficha":{},"fav":false,"id":"pub_kjk6zf8t_mxpb1236"},{"t":"Edificio Kavanagh","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/12phGodQ01rXZwJlABGWwHRD6JUqYGfBP","fotos":[],"ficha":{},"fav":false,"id":"pub_y6obtefg_mxpb1236"},{"t":"PARQUE LAS HERAS","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1WWDPwUdZzdZ7JzVDSsME70u3gRtRGgV_","fotos":[],"ficha":{},"fav":false,"id":"pub_n93ky3yt_mxpb1236"},{"t":"FRONTON","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1pDEipS-ITM4BfevPjAn8ExFfyLNY0nAR","fotos":[],"ficha":{},"fav":false,"id":"pub_7lj0ji8k_mxpb1236"},{"t":"OCULUS NY","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/15rnE90uGKTBfW5hN459jZjmrYVE7Cmff","fotos":[],"ficha":{},"fav":false,"id":"pub_7s9u606b_mxpb1236"},{"t":"Iglesia de los Capuchinos","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1I3JxK9XUO-pJkEb3gDZun6DV_kl39e1b","fotos":[],"ficha":{},"fav":false,"id":"pub_lpmejcur_mxpb1236"},{"t":"Governors Island","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1W04GykpZ4tbj_PCoEzjbNfRIr8I7bNeP","fotos":[],"ficha":{},"fav":true,"id":"pub_2zpmaxp0_mxpb1236","vinculada":""},{"t":"Bryant Park","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1LrMq9s3HeTBUIsAeQ7_l2DAOUvA5kcTs","fotos":[],"ficha":{},"fav":false,"id":"pub_e2q2kxkj_mxpb1236"},{"t":"CENTRAL PARK","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1-mthuuzZS7reR7MoRIM11sEa-ENwh38q","fotos":[],"ficha":{},"fav":false,"id":"pub_sntn898e_mxpb1236"},{"t":"brooklyn bridge","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1XOtuXy_GPJmbTTTB5KvdGl8avH3SbwUH","fotos":[],"ficha":{},"fav":false,"id":"pub_yz3clsr5_mxpb1236"},{"t":"woolworth Building","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1QkvB92P6Wu-77XaSITXRQqo1SqQwFqU8","fotos":[],"ficha":{},"fav":false,"id":"pub_4tc4wja1_mxpb1236"},{"t":"Municipal Building","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1osMVHyR_5K6GQ0MIRS84pRhcqSioVpy-","fotos":[],"ficha":{},"fav":true,"id":"pub_4noqqd08_mxpb1236","vinculada":""},{"t":"st patrick's cathedral","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1Y8ZTuXdo648N1GNf3KOSe9S2ZIbwkrHs","fotos":[],"ficha":{},"fav":false,"id":"pub_trono6xv_mxpb1236"},{"t":"Puente de Brooklyn ","c":"Croquis","d":"","m":"Morze Studio","img":"https://lh3.googleusercontent.com/d/1-qUslh4Dxa1O06hbzrbfNQvh1c3kNvRa","fotos":[],"ficha":{},"fav":false,"id":"pub_jj0l2mrx_mxpb1236"}],"slots":{"logo":"https://lh3.googleusercontent.com/d/1vPSZ9drwTA671MR45yeg9uetnd6OtxWV","estudioimg":"https://lh3.googleusercontent.com/d/1D1UEbSJT9u6Ea-aalyl5t8SFP1ANC5LH","logopie":"https://lh3.googleusercontent.com/d/1jRnzG-KIJ2smeVj5cQRB8jhqQezicCRf","hero_h1":"https://lh3.googleusercontent.com/d/1ExDFtSIJSFz4st7mdVXXW6htqwSueXbZ","hero_h2":"https://lh3.googleusercontent.com/d/1q6t66QK7XCcxBqbFxu-ObJksPMpk4A5o","hero1":"https://lh3.googleusercontent.com/d/1_9OcfdK-6ukZ4s_SJ8VNmg4z-QOKsSTy","hero2":"https://lh3.googleusercontent.com/d/11VNMXZAYC5Nk4h3PK_MjPkV-Jk1SmZ1v"},"comparadores":[{"t":"Renders y modelado 3D","d":"De modelo base en blanco a iluminación y materialidad fotorrealista.","antes":"https://lh3.googleusercontent.com/d/1JsoUX_itQ58OH5WTU0VfpOkIqhSg1Bzu","despues":"https://lh3.googleusercontent.com/d/1CqXCs3RoverDzi1v3y7Qnu6Ddc6ygjJ7","tB":{"s":1.02,"x":0,"y":0}},{"t":"Plano a 3D","d":"De documentación técnica 2D (CAD/PDF) a volumen arquitectónico completo.","antes":"","despues":""},{"t":"Objetos en SketchUp","d":"De referencia o boceto a mobiliario y equipamiento modelado al detalle.","antes":"","despues":""}],"testimonios":[{"q":"Excelente interpretación del proyecto y gran sensibilidad con la luz natural. Los renders nos permitieron cerrar la aprobación con el cliente en la primera reunión.","a":"Estudio de Arquitectura · Córdoba","r":"Vivienda unifamiliar"},{"q":"Cumplió con los tiempos pactados y resolvió rápido los ajustes de materialidad. Muy buena comunicación durante todo el proceso.","a":"Desarrollista Residencial","r":"Edificio en altura"},{"q":"Gran nivel de detalle en el modelado 3D y los cortes constructivos. Aporta soluciones gráficas claras y profesionales.","a":"Colaboración académica · FAUD/UNC","r":"Proyecto arquitectónico"}],"faqs":[{"q":"¿Qué archivos necesito enviar para pedir un presupuesto?","a":"Podés enviarnos planos en AutoCAD (.dwg), PDF con medidas, un modelo base en SketchUp/Revit o incluso croquis con referencias de materiales e iluminación."},{"q":"¿Cuánto tarda la entrega de un proyecto?","a":"Según la complejidad y cantidad de vistas, los renders y modelados 3D suelen entregarse entre 2 y 5 días hábiles, con instancias previas de revisión de encuadres e iluminación."},{"q":"¿Cuántas etapas de trabajo y correcciones incluye?","a":"Cada proyecto cuenta con 4 etapas de producción y revisión antes de la entrega final, manteniendo contacto directo con el responsable del proyecto para definir encuadres, materialidades, iluminación y detalles constructivos."},{"q":"¿En qué resolución y formato se entregan los renders?","a":"Entregamos las imágenes finales listas para presentar o publicar en alta resolución (hasta 4K en formato PNG o JPG)."}],"servicios":[{"t":"Renders y modelado 3D","d":"Interiores y exteriores realistas. 2 a 3 días.","img":"https://lh3.googleusercontent.com/d/1xzC55MaDq_L2xADCjOVLI60tOUZsCJQv=s0","ficha":{}},{"t":"Plano a 3D","d":"De CAD o PDF a modelo 3D. 2 a 5 días.","img":"https://lh3.googleusercontent.com/d/160bAruolibnWidDjaKe1ydY2iqqQFwcJ=s0","ficha":{}},{"t":"Objetos en SketchUp","d":"Mobiliario y piezas a medida. 1 a 3 días.","img":"https://lh3.googleusercontent.com/d/1GPwVM7cGNAJVjyXtkWiSnhPkUuqeWhk3=s0","ficha":{}}],"secciones":[{"n":"Proyectos"},{"n":"Renders"},{"n":"Cortes constructivos","plano":true},{"n":"Croquis","plano":true},{"n":"Arte independiente","plano":true}],"textos":{},"driveUrl":"https://script.google.com/macros/s/AKfycbz0I8NyVoH3RlFMItDdzKo5GewGFhVqkmc-VZER1i91pRjUFekZ9yU8c_A_z4M1Oj_w/exec","share":{"url":"https://morzeproyectos.github.io/morzestudio/","img":"https://lh3.googleusercontent.com/d/1ExDFtSIJSFz4st7mdVXXW6htqwSueXbZ"}}</script>
 <script id="js">
 document.getElementById('app').replaceChildren(document.getElementById('tpl').content.cloneNode(true));
 const $=id=>document.getElementById(id);
@@ -758,7 +857,7 @@ function visorHTML(l,plano,alt,ini=0,linked=null){
 }
 function visorBind(l,ini=0,tituloObra='Morze-Studio'){
  const v=ficha.querySelector('.visor');if(!v)return;
- const box=v.querySelector('.vmain .img'),cap=v.querySelector('.vcap'),dlBtn=v.querySelector('.v-dl-jpg'),minis=[...v.querySelectorAll('.mini')],main=v.querySelector('.vmain');
+ const box=v.querySelector('.vmain .img'),cap=v.querySelector('.vcap'),dlBtn=v.querySelector('.v-dl-jpg'),pdfBtn=v.querySelector('.v-dl-pdf'),minis=[...v.querySelectorAll('.mini')],main=v.querySelector('.vmain');
  let i=Math.min(Math.max(0,ini),l.length-1);
  const ir=n=>{
   i=(n+l.length)%l.length;
@@ -979,6 +1078,124 @@ function escalar(nuevo,x=zCaja.clientWidth/2,y=zCaja.clientHeight/2){
 }
 function ajustar(){base=zImg.naturalWidth*Math.min(zCaja.clientWidth/zImg.naturalWidth,zCaja.clientHeight/zImg.naturalHeight);z=1;zImg.style.width=base+'px'}
 let zoomSrcActual='',zoomNombreActual='Morze-Studio-4K';
+
+let _logoMarcaCache=null;
+async function obtenerLogoMarca(){
+ if(_logoMarcaCache)return _logoMarcaCache;
+ const src=(typeof data!=='undefined'&&data&&data.slots)?(data.slots.logo||data.slots.estudioimg||data.slots.logopie):'';
+ if(!src)return null;
+ try{
+  const im=new Image();
+  if(!src.startsWith('data:'))im.crossOrigin='anonymous';
+  im.src=hdUrl(src);
+  await im.decode();
+  _logoMarcaCache=im;
+  return im;
+ }catch{return null;}
+}
+async function aplicarMarcaDeAgua(canvas,ctx){
+ const logo=await obtenerLogoMarca();
+ if(!logo)return;
+ const W=canvas.width,H=canvas.height;
+ const radio=Math.max(26,Math.min(82,Math.round(Math.min(W,H)*0.055)));
+ const margen=Math.round(radio*0.55);
+ const cx=W-radio-margen,cy=H-radio-margen;
+ ctx.save();
+ ctx.shadowColor='rgba(0,0,0,0.28)';
+ ctx.shadowBlur=Math.max(6,Math.round(radio*0.25));
+ ctx.shadowOffsetY=2;
+ ctx.fillStyle='#ffffff';
+ ctx.beginPath();
+ ctx.arc(cx,cy,radio,0,Math.PI*2);
+ ctx.fill();
+ ctx.shadowColor='transparent';
+ ctx.beginPath();
+ ctx.arc(cx,cy,radio*0.86,0,Math.PI*2);
+ ctx.clip();
+ const nw=logo.naturalWidth||1,nh=logo.naturalHeight||1;
+ const k=Math.min((radio*1.5)/nw,(radio*1.5)/nh);
+ const dw=nw*k,dh=nh*k;
+ ctx.drawImage(logo,cx-dw/2,cy-dh/2,dw,dh);
+ ctx.restore();
+}
+async function descargarProyectoCompletoPDF(listaFotos,tituloObra='Morze-Studio',btnEl=null){
+ const imgs=(listaFotos||[]).filter(x=>x&&x.src&&!esVideo(x.src)&&!esPdf(x.src));
+ if(!imgs.length)return;
+ const origTxt=btnEl?btnEl.textContent:'';
+ if(btnEl){btnEl.disabled=true;btnEl.textContent='Armando PDF…';}
+ try{
+  const enc=new TextEncoder();
+  const W=841.89,H=595.28,M=24;
+  const pageImgs=[];
+  for(let idx=0;idx<imgs.length;idx++){
+   if(btnEl)btnEl.textContent=`PDF ${idx+1}/${imgs.length}…`;
+   const im=new Image();
+   const src=hdUrl(imgs[idx].src);
+   if(!src.startsWith('data:'))im.crossOrigin='anonymous';
+   im.src=src;
+   await im.decode();
+   const maxDim=2000;
+   const nw=im.naturalWidth||1,nh=im.naturalHeight||1;
+   const k=Math.min(1,maxDim/Math.max(nw,nh));
+   const w=Math.max(1,Math.round(nw*k)),h=Math.max(1,Math.round(nh*k));
+   const c=document.createElement('canvas');c.width=w;c.height=h;
+   const g=c.getContext('2d');
+   g.fillStyle='#ffffff';g.fillRect(0,0,w,h);
+   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+   g.drawImage(im,0,0,w,h);
+  await aplicarMarcaDeAgua(c,g);
+   await aplicarMarcaDeAgua(c,g);
+   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.90));
+   pageImgs.push({bytes:new Uint8Array(await blob.arrayBuffer()),w,h});
+  }
+  const objs=[];
+  const addObj=(head,stream=null)=>{const id=objs.length+1;objs.push({id,head,stream});return id;};
+  const catalogId=addObj('');
+  const pagesId=addObj('');
+  const pageIds=[];
+  for(let i=0;i<pageImgs.length;i++){
+   const pi=pageImgs[i];
+   const imgId=addObj(`<< /Type /XObject /Subtype /Image /Width ${pi.w} /Height ${pi.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pi.bytes.length} >>`,pi.bytes);
+   const sc=Math.min((W-M*2)/pi.w,(H-M*2)/pi.h);
+   const dw=pi.w*sc,dh=pi.h*sc;
+   const dx=(W-dw)/2,dy=(H-dh)/2;
+   const content=enc.encode(`q ${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${dx.toFixed(2)} ${dy.toFixed(2)} cm /Im0 Do Q`);
+   const contId=addObj(`<< /Length ${content.length} >>`,content);
+   const pid=addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contId} 0 R >>`);
+   pageIds.push(pid);
+  }
+  objs[catalogId-1].head=`<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+  objs[pagesId-1].head=`<< /Type /Pages /Kids [${pageIds.map(id=>id+' 0 R').join(' ')}] /Count ${pageIds.length} >>`;
+  const chunks=[enc.encode('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n')];
+  const offsets=[0];let pos=chunks[0].length;
+  for(const o of objs){
+   offsets.push(pos);
+   const h=enc.encode(`${o.id} 0 obj\n${o.head}\n`);
+   chunks.push(h);pos+=h.length;
+   if(o.stream){
+    const s1=enc.encode('stream\n'),s2=enc.encode('\nendstream\n');
+    chunks.push(s1,o.stream,s2);pos+=s1.length+o.stream.length+s2.length;
+   }
+   const end=enc.encode('endobj\n');chunks.push(end);pos+=end.length;
+  }
+  const xrefPos=pos;
+  let xref=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;
+  for(let i=1;i<=objs.length;i++)xref+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+  xref+=`trailer\n<< /Size ${objs.length+1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+  chunks.push(enc.encode(xref));
+  const pdfBlob=new Blob(chunks,{type:'application/pdf'});
+  const cleanName=String(tituloObra||'Proyecto').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9_-]+/gi,'-').replace(/^-|-$/g,'')||'Proyecto';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(pdfBlob);
+  a.download=`${cleanName}-completo.pdf`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ }catch(err){
+  alert('No se pudo generar el PDF completo: '+err.message);
+ }finally{
+  if(btnEl){btnEl.disabled=false;btnEl.textContent=origTxt;}
+ }
+}
 async function descargarComoJpg(src,nombreBase='Morze-Studio-4K',btnEl=null){
  if(!src)return;
  const origTxt=btnEl?btnEl.textContent:'';
@@ -1011,19 +1228,50 @@ async function descargarComoJpg(src,nombreBase='Morze-Studio-4K',btnEl=null){
   if(btnEl){btnEl.disabled=false;btnEl.textContent=origTxt;}
  }
 }
-function ampliar(src,nombre='Morze-Studio-4K',zoomIni=1){
- zoomSrcActual=src;
- zoomNombreActual=nombre;
- const aplicarZoomIni=()=>{
-  ajustar();
-  if(zoomIni>1)escalar(zoomIni);
- };
- zImg.onload=aplicarZoomIni;
+let zLista=[],zIdx=0;
+function renderZoomActual(){
+ const item=zLista[zIdx];
+ if(!item)return;
+ zoomSrcActual=item.src;
+ zoomNombreActual=item.nombre||'Morze-Studio-4K';
+ zImg.onload=()=>ajustar();
  zImg.style.width='';
- zImg.src=hdUrl(src);
- $('zoom').showModal();
- if(zImg.complete&&zImg.naturalWidth)aplicarZoomIni();
+ zImg.src=hdUrl(item.src);
+ if(zImg.complete&&zImg.naturalWidth)ajustar();
+ const multi=zLista.length>1;
+ const izq=$('z-izq'),der=$('z-der'),aviso=$('z-aviso');
+ if(izq)izq.hidden=!multi;
+ if(der)der.hidden=!multi;
+ if(aviso){
+  if(item.esUltimaDelBloque&&item.nextTitulo){
+   aviso.textContent=`Siguiente → Continúa en proyecto vinculado: ${item.nextTitulo}`;
+   aviso.hidden=false;
+  }else if(item.esContinuacion){
+   aviso.textContent=`Proyecto vinculado: ${item.obraTitulo||''}`;
+   aviso.hidden=false;
+  }else{
+   aviso.hidden=true;
+  }
+ }
 }
+function ampliar(src,nombre='Morze-Studio-4K',_ignorar=1,listaCtx=null,idxCtx=0){
+ if(Array.isArray(listaCtx)&&listaCtx.length){
+  zLista=listaCtx;
+  zIdx=Math.max(0,Math.min(idxCtx,listaCtx.length-1));
+ }else{
+  zLista=[{src,nombre}];
+  zIdx=0;
+ }
+ if(!$('zoom').open)$('zoom').showModal();
+ renderZoomActual();
+}
+if($('z-izq'))$('z-izq').onclick=e=>{e.stopPropagation();if(zLista.length<2)return;zIdx=(zIdx-1+zLista.length)%zLista.length;renderZoomActual();};
+if($('z-der'))$('z-der').onclick=e=>{e.stopPropagation();if(zLista.length<2)return;zIdx=(zIdx+1)%zLista.length;renderZoomActual();};
+$('zoom').addEventListener('keydown',e=>{
+ if(zLista.length<2)return;
+ if(e.key==='ArrowLeft'){e.preventDefault();$('z-izq').click();}
+ if(e.key==='ArrowRight'){e.preventDefault();$('z-der').click();}
+});
 $('z-jpg').onclick=()=>descargarComoJpg(zoomSrcActual,zoomNombreActual,$('z-jpg'));
 $('z-mas').onclick=()=>escalar(z*1.5);
 $('z-menos').onclick=()=>escalar(z/1.5);
