@@ -455,6 +455,37 @@ dialog#ficha .v-dl-pdf{
  overflow:hidden;
  text-overflow:ellipsis;
 }
+
+/* === CAPA INVISIBLE DE MARCA DE AGUA (solo al Guardar como / Descargar imagen) === */
+.wm-overlay{
+ position:absolute!important;
+ inset:0!important;
+ width:100%!important;
+ height:100%!important;
+ opacity:0.001!important;
+ z-index:2;
+ object-fit:contain!important;
+ pointer-events:auto!important;
+ -webkit-touch-callout:default!important;
+ user-select:auto!important;
+ -webkit-user-select:auto!important;
+ cursor:zoom-in;
+}
+.wm-overlay.cover{object-fit:cover!important}
+#z-caja{position:relative}
+#z-wm-overlay{
+ position:fixed;
+ inset:0;
+ margin:auto;
+ opacity:0.001!important;
+ z-index:5;
+ pointer-events:auto!important;
+ -webkit-touch-callout:default!important;
+ user-select:auto!important;
+ -webkit-user-select:auto!important;
+ cursor:grab;
+}
+
 </style>
 <script defer="" src="https://www.googletagmanager.com/gtag/js?id=G-SLZWF62K7E" data-seo=""></script>
 <script id="ga4" data-seo="">
@@ -870,7 +901,9 @@ function visorBind(l,ini=0,tituloObra='Morze-Studio'){
   const nomImg=(l[i].t||tituloObra||'Morze-Studio')+(l.length>1?'-'+(i+1):'');
   box.innerHTML=mediaHTML(l[i].src,l[i].t||'');
   const im=box.querySelector('img');if(im){
-   im.onclick=()=>ampliar(l[i].src,nomImg,1,l.map((x,k)=>({src:x.src,nombre:(x.t||tituloObra||'Morze-Studio')+(l.length>1?'-'+(k+1):''),obraTitulo:tituloObra})),i);
+   const abrirZoom=()=>ampliar(l[i].src,nomImg,1,l.map((x,k)=>({src:x.src,nombre:(x.t||tituloObra||'Morze-Studio')+(l.length>1?'-'+(k+1):''),obraTitulo:tituloObra})),i);
+   im.onclick=abrirZoom;
+   agregarCapaMarcaInvisible(box,l[i].src,l[i].t||tituloObra||'',false,abrirZoom);
   }
   const preloadIdx=k=>{
    const item=l[(k+l.length)%l.length];
@@ -996,7 +1029,9 @@ function visorBindEn(root,l,ini=0,onBorde=null,tituloObra='Morze-Studio'){
   const nomImg=(l[i].t||tituloObra||'Morze-Studio')+(l.length>1?'-'+(i+1):'');
   box.innerHTML=mediaHTML(l[i].src,l[i].t||'');
   const im=box.querySelector('img');if(im){
-   im.onclick=()=>ampliar(l[i].src,nomImg,1,l.map((x,k)=>({src:x.src,nombre:(x.t||tituloObra||'Morze-Studio')+(l.length>1?'-'+(k+1):''),obraTitulo:tituloObra})),i);
+   const abrirZoom=()=>ampliar(l[i].src,nomImg,1,l.map((x,k)=>({src:x.src,nombre:(x.t||tituloObra||'Morze-Studio')+(l.length>1?'-'+(k+1):''),obraTitulo:tituloObra})),i);
+   im.onclick=abrirZoom;
+   agregarCapaMarcaInvisible(box,l[i].src,l[i].t||tituloObra||'',false,abrirZoom);
   }
   const preloadIdx=k=>{
    const item=l[(k+l.length)%l.length];
@@ -1165,6 +1200,23 @@ async function obtenerUrlConMarca(src){
   return key;
  }
 }
+function agregarCapaMarcaInvisible(contenedor,src,alt='',cover=false,onClickCb=null){
+ if(!contenedor||!src||esVideo(src)||esPdf(src))return;
+ contenedor.querySelectorAll('.wm-overlay').forEach(el=>el.remove());
+ obtenerUrlConMarca(src).then(wmUrl=>{
+  if(!wmUrl||!contenedor.isConnected)return;
+  if(getComputedStyle(contenedor).position==='static')contenedor.style.position='relative';
+  contenedor.querySelectorAll('.wm-overlay').forEach(el=>el.remove());
+  const ov=document.createElement('img');
+  ov.className='wm-overlay'+(cover?' cover':'');
+  ov.src=wmUrl;
+  ov.alt=alt||'';
+  ov.decoding='async';
+  if(typeof onClickCb==='function')ov.onclick=onClickCb;
+  contenedor.appendChild(ov);
+ }).catch(()=>{});
+}
+
 async function descargarProyectoCompletoPDF(listaFotos,tituloObra='Morze-Studio',btnEl=null){
  const imgs=(listaFotos||[]).filter(x=>x&&x.src&&!esVideo(x.src)&&!esPdf(x.src));
  if(!imgs.length)return;
@@ -1286,6 +1338,19 @@ function renderZoomActual(){
  const _zSrc=item.src;
  zImg.src=hdUrl(_zSrc);
  if(zImg.complete&&zImg.naturalWidth)ajustar();
+ $('z-caja').querySelectorAll('#z-wm-overlay').forEach(el=>el.remove());
+ obtenerUrlConMarca(_zSrc).then(wmUrl=>{
+  if(!wmUrl||zoomSrcActual!==_zSrc)return;
+  $('z-caja').querySelectorAll('#z-wm-overlay').forEach(el=>el.remove());
+  const ov=document.createElement('img');
+  ov.id='z-wm-overlay';
+  ov.src=wmUrl;
+  ov.alt=item.nombre||'';
+  ov.style.width=zImg.style.width||'100%';
+  ov.style.height='auto';
+  ov.ondblclick=zImg.ondblclick;
+  $('z-caja').appendChild(ov);
+ }).catch(()=>{});
  const multi=zLista.length>1;
  const izq=$('z-izq'),der=$('z-der'),aviso=$('z-aviso');
  if(izq)izq.hidden=!multi;
@@ -2318,7 +2383,7 @@ document.getElementById('copiar').onclick=e=>{
   }
   return lines;
  };
- async function imgJpeg(src,maxDim=1100,q=0.72,bg='#ffffff'){
+ async function imgJpeg(src,maxDim=1100,q=0.72,bg='#ffffff',conMarca=true){
   if(!src)return null;
   try{
    const im=new Image();
@@ -2329,6 +2394,7 @@ document.getElementById('copiar').onclick=e=>{
    const w=Math.max(1,Math.round(nw*k)),h=Math.max(1,Math.round(nh*k));
    const c=document.createElement('canvas');c.width=w;c.height=h;
    const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);
+   if(conMarca)await aplicarMarcaDeAgua(c,g);
    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));
    if(!blob)return null;
    return{bytes:new Uint8Array(await blob.arrayBuffer()),w,h};
@@ -2381,8 +2447,8 @@ document.getElementById('copiar').onclick=e=>{
   try{
    const W=595.28,H=841.89,M=40,CW=W-M*2;
    const images=[];
-   const regImg=async(src,maxDim=1100,q=0.72,bg='#ffffff')=>{
-    const im=await imgJpeg(src,maxDim,q,bg);
+   const regImg=async(src,maxDim=1100,q=0.72,bg='#ffffff',conMarca=true)=>{
+    const im=await imgJpeg(src,maxDim,q,bg,conMarca);
     if(!im)return null;
     const idx=images.length;images.push(im);
     return{idx,w:im.w,h:im.h};
@@ -2425,7 +2491,7 @@ document.getElementById('copiar').onclick=e=>{
    const socialLinks=[...document.querySelectorAll('footer a[href^="http"]')].map(a=>({label:a.textContent.trim(),url:a.href}));
 
    // Precarga de imágenes principales del perfil
-   const logoIm=await regImg(data.slots.logo||data.slots.logopie,500,0.8,'#00707a');
+   const logoIm=await regImg(data.slots.logo||data.slots.logopie,500,0.8,'#00707a',false);
    const hero1Im=await regImg(data.slots.hero1,1000,0.72);
    const hero2Im=await regImg(data.slots.hero2,1000,0.72);
    const yoIm=await regImg(data.slots.yo,600,0.75);
