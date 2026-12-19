@@ -446,13 +446,13 @@ dialog#ficha .v-dl-pdf{
 #zoom .z-flecha.izq{left:14px}
 #zoom .z-flecha.der{right:14px}
 #z-aviso{
- position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
- background:rgba(0,112,122,.92);color:#fff;padding:8px 16px;border-radius:999px;
- font:500 13px var(--body);z-index:10;box-shadow:0 6px 20px rgba(0,0,0,.35);
- white-space:nowrap;
- max-width:calc(100vw - 32px);
- overflow:hidden;
- text-overflow:ellipsis;
+ position:fixed;top:calc(50% + 36px);right:14px;left:auto;transform:none;
+ background:rgba(0,112,122,.92);color:#fff;padding:7px 12px;border-radius:10px;
+ font:500 11.5px/1.25 var(--body);z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.35);
+ text-align:center;
+ max-width:120px;
+ white-space:normal;
+ cursor:pointer;
 }
 
 /* === CAPA INVISIBLE DE MARCA DE AGUA (solo al Guardar como / Descargar imagen) === */
@@ -843,7 +843,7 @@ dialog#ficha .mini img:hover{
 </footer>
 </div>
 <dialog id="ficha"></dialog>
-<dialog id="zoom" aria-label="Imagen ampliada"><div id="z-caja"><img id="z-img" alt=""></div><button id="z-izq" class="z-flecha izq" aria-label="Foto anterior" hidden="">‹</button><button id="z-der" class="z-flecha der" aria-label="Foto siguiente" hidden="">›</button><div id="z-contador" hidden=""></div><div id="z-aviso" hidden=""></div><div id="z-botones"><button id="z-jpg" aria-label="Descargar imagen en JPG 4K" title="Descargar imagen en JPG 4K">↓ JPG</button><button id="z-pdf" aria-label="Descargar PDF completo" title="Descargar PDF completo">↓ PDF</button><button id="z-menos" aria-label="Alejar">−</button><button id="z-mas" aria-label="Acercar">+</button><button id="z-cerrar">Cerrar</button></div></dialog>
+<dialog id="zoom" aria-label="Imagen ampliada"><div id="z-caja"><img id="z-img" alt="" draggable="false"></div><button id="z-izq" class="z-flecha izq" aria-label="Foto anterior" hidden="">‹</button><button id="z-der" class="z-flecha der" aria-label="Foto siguiente" hidden="">›</button><div id="z-contador" hidden=""></div><div id="z-aviso" hidden=""></div><div id="z-botones"><button id="z-jpg" aria-label="Descargar imagen en JPG 4K" title="Descargar imagen en JPG 4K">↓ JPG</button><button id="z-pdf" aria-label="Descargar PDF completo" title="Descargar PDF completo">↓ PDF</button><button id="z-menos" aria-label="Alejar">−</button><button id="z-mas" aria-label="Acercar">+</button><button id="z-cerrar">Cerrar</button></div></dialog>
 <div class="flotantes"><a id="wa" class="wa" href="https://wa.me/5493518154146?text=Hola%2C%20vi%20tu%20portfolio%20y%20quiero%20consultarte%20por%20un%20proyecto." target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-4.9A9 9 0 1 1 8 19.35L3 21z"></path><g transform="translate(6.6 6.4) scale(.45)" stroke-width="2.6"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.8 2z"></path></g></svg></a><button type="button" id="pdfbtn" class="pdf-btn" aria-label="Descargar portfolio en PDF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg><span>Portfolio en PDF</span></button></div>
 <div id="barra" hidden=""><span id="estado" role="status"></span><button id="editar">Editar</button><button id="seguir-ed" hidden="" style="border-color:var(--accent);color:var(--accent)">✎ Seguir editando publicación</button><button id="nueva" hidden="">+ Proyecto</button><button id="secciones" hidden="">Secciones</button><button id="publicar" class="btn" hidden="">Publicar ahora</button><button id="autoguardado" hidden="">Autoguardado (5m): ON</button><button id="configdrive" hidden="">Conectar Drive</button><button id="importar" hidden="">Importar</button><button id="guardar" hidden="">Descargar HTML</button><button id="compartir" hidden="">Imagen para compartir</button><button id="carpetas" hidden="">Descargar en carpetas</button><button id="dl-sitemap" hidden="">Descargar sitemap.xml</button><button id="salirdev">Salir modo dev</button></div>
 </template>
@@ -1402,15 +1402,7 @@ function visorBind(l,ini=0,tituloObra='Morze-Studio'){
   tx=e.touches[0].clientX;
  },{passive:true});
  main.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)ir(i+(dx<0?1:-1))});
- main.addEventListener('wheel',e=>{
-  const cur=l[i];
-  if(!cur||esVideo(cur.src)||esPdf(cur.src))return;
-  if(e.ctrlKey||e.deltaY<0){
-   e.preventDefault();
-   const nomImg=(cur.t||tituloObra||'Morze-Studio')+(l.length>1?'-'+(i+1):'');
-   ampliar(cur.src,nomImg,e.deltaY<0?1.35:1);
-  }
- },{passive:false});
+
 }
 // Borrador temporal si se cierra la edición tocando afuera por error
 let borradorObra=null;
@@ -1533,15 +1525,7 @@ function visorBindEn(root,l,ini=0,onBorde=null,tituloObra='Morze-Studio',zoomCtx
   tx=e.touches[0].clientX;
  },{passive:true});
  main.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)ir(i+(dx<0?1:-1))});
- main.addEventListener('wheel',e=>{
-  const cur=l[i];
-  if(!cur||esVideo(cur.src)||esPdf(cur.src))return;
-  if(e.ctrlKey||e.deltaY<0){
-   e.preventDefault();
-   const nomImg=(cur.t||tituloObra||'Morze-Studio')+(l.length>1?'-'+(i+1):'');
-   ampliar(cur.src,nomImg,e.deltaY<0?1.35:1);
-  }
- },{passive:false});
+
 }
 
 function abrir(o,imgIdx=0,navItem=null){
@@ -1958,6 +1942,8 @@ function ampliar(src,nombre='Morze-Studio-4K',_ignorar=1,listaCtx=null,idxCtx=0)
 }
 if($('z-izq'))$('z-izq').onclick=e=>{e.preventDefault();e.stopPropagation();navegarZoom(-1);};
 if($('z-der'))$('z-der').onclick=e=>{e.preventDefault();e.stopPropagation();navegarZoom(1);};
+if($('z-aviso'))$('z-aviso').onclick=e=>{e.preventDefault();e.stopPropagation();navegarZoom(1);};
+zImg.addEventListener('dragstart',e=>e.preventDefault());
 $('zoom').addEventListener('keydown',e=>{
  if(e.key==='Escape'){e.preventDefault();cerrarZoom();return;}
  if(zLista.length<2)return;
@@ -1994,7 +1980,8 @@ zCaja.addEventListener('pointerdown',e=>{
  }else if(activePointers.size===1){
   panStartX=e.clientX;panStartY=e.clientY;
   panOrigX=zx;panOrigY=zy;
-  if(z>1){
+  if(z>1&&(e.button===0||e.button===1)){
+   e.preventDefault();
    isPanning=true;
    zImg.classList.add('z-dragging');
    try{zCaja.setPointerCapture(e.pointerId);}catch{}
