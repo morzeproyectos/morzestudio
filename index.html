@@ -211,7 +211,6 @@ dialog#ficha .flecha{
 }
 dialog#ficha .flecha:hover{
  background:rgba(0,112,122,.88);
- transform:translateY(-50%) scale(1.06);
 }
 
 /* Tira de miniaturas horizontal debajo de la imagen (PC y celular) */
@@ -650,6 +649,97 @@ dialog#ficha .vmain .wm-overlay{z-index:2!important}
  display:none;
 }
 
+
+/* === PARCHE FIX: MINIATURAS PAREJAS, SIN HOVER ZOOM Y CONTADOR EN LIGHTBOX === */
+dialog#ficha .tiras>div{
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ align-items:stretch!important;
+ overflow-x:auto!important;
+ overflow-y:hidden!important;
+ gap:10px!important;
+}
+dialog#ficha .mini,
+dialog#ficha .vinc-mini-next{
+ flex:0 0 124px!important;
+ flex-shrink:0!important;
+ width:124px!important;
+ min-width:124px!important;
+ max-width:124px!important;
+ height:93px!important;
+ min-height:93px!important;
+ max-height:93px!important;
+ box-sizing:border-box!important;
+ overflow:hidden!important;
+}
+dialog#ficha .vinc-mini-next{
+ padding:4px!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:space-between!important;
+ gap:3px!important;
+}
+dialog#ficha .vinc-mini-next-thumb{
+ position:relative!important;
+ width:100%!important;
+ flex:1 1 auto!important;
+ min-height:0!important;
+ aspect-ratio:auto!important;
+ overflow:hidden!important;
+}
+dialog#ficha .vinc-mini-next-thumb img{
+ width:100%!important;
+ height:100%!important;
+ object-fit:cover!important;
+ display:block!important;
+}
+dialog#ficha .vinc-mini-next span{
+ font:600 9px/1.1 var(--body)!important;
+ text-transform:uppercase!important;
+ letter-spacing:.03em!important;
+ white-space:nowrap!important;
+ overflow:hidden!important;
+ text-overflow:ellipsis!important;
+ max-width:100%!important;
+ flex:0 0 auto!important;
+}
+@media (max-width:820px){
+ dialog#ficha .mini,
+ dialog#ficha .vinc-mini-next{
+  flex:0 0 112px!important;
+  width:112px!important;
+  min-width:112px!important;
+  max-width:112px!important;
+  height:84px!important;
+  min-height:84px!important;
+  max-height:84px!important;
+ }
+}
+/* Desactivar zoom en hover en todas las imágenes */
+.img img:hover,
+.obra:hover .img img,
+.serv .img img:hover,
+.galeria img:hover,
+dialog#ficha .vmain .img img:hover,
+dialog#ficha .mini img:hover{
+ transform:none!important;
+}
+/* Contador de fotos en visor pantalla completa (#zoom) */
+#z-contador{
+ position:fixed;
+ left:max(14px,env(safe-area-inset-left,0px));
+ top:calc(16px + env(safe-area-inset-top,0px));
+ background:rgba(16,20,22,.72);
+ color:#fff;
+ padding:6px 12px;
+ border-radius:999px;
+ font:500 13px var(--body);
+ z-index:40;
+ pointer-events:none;
+ border:1px solid rgba(255,255,255,.18);
+}
 </style>
 <script defer="" src="https://www.googletagmanager.com/gtag/js?id=G-SLZWF62K7E" data-seo=""></script>
 <script id="ga4" data-seo="">
@@ -753,7 +843,7 @@ dialog#ficha .vmain .wm-overlay{z-index:2!important}
 </footer>
 </div>
 <dialog id="ficha"></dialog>
-<dialog id="zoom" aria-label="Imagen ampliada"><div id="z-caja"><img id="z-img" alt=""></div><button id="z-izq" class="z-flecha izq" aria-label="Foto anterior" hidden="">‹</button><button id="z-der" class="z-flecha der" aria-label="Foto siguiente" hidden="">›</button><div id="z-aviso" hidden=""></div><div id="z-botones"><button id="z-jpg" aria-label="Descargar imagen en JPG 4K" title="Descargar imagen en JPG 4K">↓ JPG</button><button id="z-pdf" aria-label="Descargar PDF completo" title="Descargar PDF completo">↓ PDF</button><button id="z-menos" aria-label="Alejar">−</button><button id="z-mas" aria-label="Acercar">+</button><button id="z-cerrar">Cerrar</button></div></dialog>
+<dialog id="zoom" aria-label="Imagen ampliada"><div id="z-caja"><img id="z-img" alt=""></div><button id="z-izq" class="z-flecha izq" aria-label="Foto anterior" hidden="">‹</button><button id="z-der" class="z-flecha der" aria-label="Foto siguiente" hidden="">›</button><div id="z-contador" hidden=""></div><div id="z-aviso" hidden=""></div><div id="z-botones"><button id="z-jpg" aria-label="Descargar imagen en JPG 4K" title="Descargar imagen en JPG 4K">↓ JPG</button><button id="z-pdf" aria-label="Descargar PDF completo" title="Descargar PDF completo">↓ PDF</button><button id="z-menos" aria-label="Alejar">−</button><button id="z-mas" aria-label="Acercar">+</button><button id="z-cerrar">Cerrar</button></div></dialog>
 <div class="flotantes"><a id="wa" class="wa" href="https://wa.me/5493518154146?text=Hola%2C%20vi%20tu%20portfolio%20y%20quiero%20consultarte%20por%20un%20proyecto." target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-4.9A9 9 0 1 1 8 19.35L3 21z"></path><g transform="translate(6.6 6.4) scale(.45)" stroke-width="2.6"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.8 2z"></path></g></svg></a><button type="button" id="pdfbtn" class="pdf-btn" aria-label="Descargar portfolio en PDF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg><span>Portfolio en PDF</span></button></div>
 <div id="barra" hidden=""><span id="estado" role="status"></span><button id="editar">Editar</button><button id="seguir-ed" hidden="" style="border-color:var(--accent);color:var(--accent)">✎ Seguir editando publicación</button><button id="nueva" hidden="">+ Proyecto</button><button id="secciones" hidden="">Secciones</button><button id="publicar" class="btn" hidden="">Publicar ahora</button><button id="autoguardado" hidden="">Autoguardado (5m): ON</button><button id="configdrive" hidden="">Conectar Drive</button><button id="importar" hidden="">Importar</button><button id="guardar" hidden="">Descargar HTML</button><button id="compartir" hidden="">Imagen para compartir</button><button id="carpetas" hidden="">Descargar en carpetas</button><button id="dl-sitemap" hidden="">Descargar sitemap.xml</button><button id="salirdev">Salir modo dev</button></div>
 </template>
@@ -1386,7 +1476,7 @@ function renderBloqueObra(o,imgIdx=0,navItem=null,esContinuacion=false,visitados
  return `<div class="obra-bloque" data-bid="${esc(obraId(o))}">${enc}${visorHTML(l,esPlano(o.c),o.t,imgIdx,linkedUnvisited)}<div class="ficha-side">${navBlock}<h3>${esc(o.t)}</h3><p>${esc(o.d)}</p><small>${[o.c,o.m].filter(Boolean).map(esc).join(' · ')}</small>${swBadges(o.ficha)}${fichaVer(esPlano(o.c)?'pieza':'obra',o.ficha)}${cardPreviewHTML}</div></div>${nextHTML}`;
 }
 
-function visorBindEn(root,l,ini=0,onBorde=null,tituloObra='Morze-Studio'){
+function visorBindEn(root,l,ini=0,onBorde=null,tituloObra='Morze-Studio',zoomCtx=null,zoomOffset=0){
  const v=root.querySelector('.visor');if(!v)return;
  const box=v.querySelector('.vmain .img'),cap=v.querySelector('.vcap'),dlBtn=v.querySelector('.v-dl-jpg'),pdfBtn=v.querySelector('.v-dl-pdf'),minis=[...v.querySelectorAll('.mini')],main=v.querySelector('.vmain');
  let i=Math.min(Math.max(0,ini),l.length-1);
@@ -1399,7 +1489,9 @@ function visorBindEn(root,l,ini=0,onBorde=null,tituloObra='Morze-Studio'){
   const nomImg=(l[i].t||tituloObra||'Morze-Studio')+(l.length>1?'-'+(i+1):'');
   box.innerHTML=mediaHTML(l[i].src,l[i].t||'');
   const im=box.querySelector('img');if(im){
-   const abrirZoom=()=>ampliar(l[i].src,nomImg,1,l.map((x,k)=>({src:x.src,nombre:(x.t||tituloObra||'Morze-Studio')+(l.length>1?'-'+(k+1):''),obraTitulo:tituloObra})),i);
+   const ctx=Array.isArray(zoomCtx)&&zoomCtx.length?zoomCtx:l.map((x,k)=>({src:x.src,nombre:(x.t||tituloObra||'Morze-Studio')+(l.length>1?'-'+(k+1):''),obraTitulo:tituloObra,posEnBloque:k+1,totalEnBloque:l.length}));
+   const zPos=Array.isArray(zoomCtx)&&zoomCtx.length?(zoomOffset+i):i;
+   const abrirZoom=()=>ampliar(l[i].src,nomImg,1,ctx,zPos);
    im.onclick=abrirZoom;
    agregarCapaMarcaInvisible(box,l[i].src,l[i].t||tituloObra||'',false,abrirZoom);
   }
@@ -1471,6 +1563,26 @@ function abrir(o,imgIdx=0,navItem=null){
   const l=ob?[{src:ob.img,t:''},...(ob.fotos||[]).map(x=>({src:x.src,t:x.t||''}))].filter(x=>x.src):[];
   return{blk,ob,l};
  });
+ const listaZoomGlobal=[];
+ const zoomOffsets=[];
+ infoBloques.forEach(({ob,l},idx)=>{
+  zoomOffsets.push(listaZoomGlobal.length);
+  if(!ob||!l.length)return;
+  const tieneSig=idx<infoBloques.length-1&&infoBloques[idx+1].ob;
+  const nextOb=tieneSig?infoBloques[idx+1].ob:null;
+  l.forEach((x,k)=>{
+   listaZoomGlobal.push({
+    src:x.src,
+    nombre:(x.t||ob.t||'Morze-Studio')+(l.length>1?'-'+(k+1):''),
+    obraTitulo:ob.t,
+    posEnBloque:k+1,
+    totalEnBloque:l.length,
+    esUltimaDelBloque:tieneSig&&k===l.length-1,
+    nextTitulo:nextOb?nextOb.t:'',
+    esContinuacion:idx>0
+   });
+  });
+ });
  infoBloques.forEach(({blk,ob,l},idx)=>{
   if(!ob||!l.length)return;
   const irBloque=(targetIdx,fotoIdx)=>{
@@ -1486,7 +1598,7 @@ function abrir(o,imgIdx=0,navItem=null){
    if(dir===1&&idx<infoBloques.length-1)return irBloque(idx+1,0);
    if(dir===-1&&idx>0)return irBloque(idx-1,infoBloques[idx-1].l.length-1);
    return false;
-  },ob.t);
+  },ob.t,listaZoomGlobal,zoomOffsets[idx]);
   blk.querySelectorAll('[data-ir-cont]').forEach(btnCont=>{
    btnCont.onclick=()=>irBloque(idx+1,0);
   });
@@ -1746,12 +1858,21 @@ function renderZoomActual(desdeNav=false){
  const izq=$('z-izq'),der=$('z-der'),aviso=$('z-aviso');
  if(izq)izq.hidden=!multi;
  if(der)der.hidden=!multi;
+ const cont=$('z-contador');
+ if(cont){
+  if(item.posEnBloque&&item.totalEnBloque){
+   cont.textContent=`${item.posEnBloque} / ${item.totalEnBloque}`;
+   cont.hidden=false;
+  }else if(multi){
+   cont.textContent=`${zIdx+1} / ${zLista.length}`;
+   cont.hidden=false;
+  }else{
+   cont.hidden=true;
+  }
+ }
  if(aviso){
   if(item.esUltimaDelBloque&&item.nextTitulo){
-   aviso.textContent=`Siguiente → Continúa en proyecto vinculado: ${item.nextTitulo}`;
-   aviso.hidden=false;
-  }else if(item.esContinuacion){
-   aviso.textContent=`Proyecto vinculado: ${item.obraTitulo||''}`;
+   aviso.textContent='VER MÁS DE LA PUBLICACIÓN →';
    aviso.hidden=false;
   }else{
    aviso.hidden=true;
