@@ -60,7 +60,7 @@
 .vinc-row-info small{display:inline-block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-top:2px}
 .vinc-cont-pub{margin-top:28px;padding-top:22px;border-top:2px solid var(--line)}
 .vinc-cont-badge{display:inline-block;font:500 11px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);background:var(--panel);padding:4px 10px;margin-bottom:10px}
-dialog#ficha .visor,dialog#ficha .flecha,dialog#ficha .mini,dialog#ficha .vmain,dialog#ficha .vmain .img,dialog#ficha .vmain img{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+dialog#ficha .flecha,dialog#ficha .mini{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}dialog#ficha .vmain .img .wm-overlay{user-select:auto!important;-webkit-user-select:auto!important;-webkit-touch-callout:default!important}
 .vinc-card-preview{display:flex;align-items:center;gap:14px;padding:12px 14px;margin-top:20px;border:1px dashed var(--accent);background:color-mix(in srgb,var(--panel) 55%,transparent);cursor:pointer;text-align:left;width:100%;transition:background .15s,border-color .15s}
 .vinc-card-preview:hover{background:var(--panel);border-style:solid}
 .vinc-card-thumb{position:relative;width:86px;height:64px;flex:none;background:var(--panel);overflow:hidden}
@@ -590,10 +590,18 @@ dialog#ficha .vmain .wm-overlay{z-index:2!important}
  width:100%!important;
  height:100%!important;
  object-fit:contain!important;
- pointer-events:none!important;
+ pointer-events:auto!important;
+ -webkit-touch-callout:default!important;
+ user-select:auto!important;
+ -webkit-user-select:auto!important;
  opacity:0.001!important;
  z-index:4!important;
+ transform-origin:center center!important;
+ will-change:transform!important;
+ touch-action:none!important;
+ cursor:grab;
 }
+#z-wm-overlay.z-dragging{cursor:grabbing!important}
 #zoom .z-flecha{
  z-index:30!important;
  pointer-events:auto!important;
@@ -1603,6 +1611,11 @@ function aplicarTransformZoom(){
   zy=Math.max(-maxY,Math.min(maxY,zy));
  }
  zImg.style.transform=`translate3d(${zx}px, ${zy}px, 0) scale(${z})`;
+ const zOv=document.getElementById('z-wm-overlay');
+ if(zOv){
+  zOv.style.transform=`translate3d(${zx}px, ${zy}px, 0) scale(${z})`;
+  zOv.style.cursor=z>1?'grab':'zoom-in';
+ }
  zImg.style.cursor=z>1?'grab':'zoom-in';
  zCaja.style.cursor=z>1?'grab':'zoom-out';
 }
@@ -1665,6 +1678,16 @@ async function aplicarMarcaDeAgua(canvas,ctx){
  ctx.restore();
 }
 const _wmUrlCache=new Map();
+const _WM_CACHE_MAX=24;
+function _setWmCache(k,v){
+ if(_wmUrlCache.size>=_WM_CACHE_MAX){
+  const firstKey=_wmUrlCache.keys().next().value;
+  const firstUrl=_wmUrlCache.get(firstKey);
+  if(firstUrl&&firstUrl.startsWith('blob:'))try{URL.revokeObjectURL(firstUrl);}catch{}
+  _wmUrlCache.delete(firstKey);
+ }
+ _wmUrlCache.set(k,v);
+}
 async function obtenerUrlConMarca(src){
  if(!src||esVideo(src)||esPdf(src))return src;
  const key=hdUrl(src);
@@ -1686,7 +1709,7 @@ async function obtenerUrlConMarca(src){
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.95));
   if(!blob)return key;
   const url=URL.createObjectURL(blob);
-  _wmUrlCache.set(key,url);
+  _setWmCache(key,url);
   return url;
  }catch{
   return key;
@@ -1894,6 +1917,9 @@ function renderZoomActual(desdeNav=false){
   ov.id='z-wm-overlay';
   ov.src=wmUrl;
   ov.alt=item.nombre||'';
+  ov.draggable=false;
+  ov.style.transform=`translate3d(${zx}px, ${zy}px, 0) scale(${z})`;
+  ov.ondblclick=e=>{e.stopPropagation();const r=zCaja.getBoundingClientRect();escalar(z>1?1:2.5,e.clientX-r.left,e.clientY-r.top);};
   $('z-caja').appendChild(ov);
  }).catch(()=>{});
 }
@@ -1983,7 +2009,7 @@ zCaja.addEventListener('pointerdown',e=>{
   if(z>1&&(e.button===0||e.button===1)){
    e.preventDefault();
    isPanning=true;
-   zImg.classList.add('z-dragging');
+   zImg.classList.add('z-dragging');const _zOvD=document.getElementById('z-wm-overlay');if(_zOvD)_zOvD.classList.add('z-dragging');
    try{zCaja.setPointerCapture(e.pointerId);}catch{}
   }
  }
@@ -2017,7 +2043,7 @@ function endPointer(e){
  if(activePointers.size===0){
   if(isPanning){
    isPanning=false;
-   zImg.classList.remove('z-dragging');
+   zImg.classList.remove('z-dragging');const _zOvE=document.getElementById('z-wm-overlay');if(_zOvE)_zOvE.classList.remove('z-dragging');
   }
   try{if(zCaja.hasPointerCapture&&zCaja.hasPointerCapture(e.pointerId))zCaja.releasePointerCapture(e.pointerId);}catch{}
  }
