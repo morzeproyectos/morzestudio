@@ -2908,18 +2908,95 @@ $('carpetas').onclick=async()=>{
  sucio=false;$('estado').textContent='Descargado portfolio.zip. Descomprimilo en tu carpeta del portfolio.'+(pv?' Incluye preview.jpg para la vista previa al compartir.':'')+aviso+(data.share&&data.share.img&&!data.share.url?' Falta la dirección de tu página para la vista previa.':'');
 };
 addEventListener('beforeunload',e=>{if(sucio)e.preventDefault()});
-// El botón de editar aparece en local (file:) o en la web con #harley o 10 toques en "MORZE STUDIO" (se cierra al recargar)
+// === Modo desarrollador protegido ===
+// Para abrir el editor hay que validar un enlace de un solo uso (distinto en cada ingreso) que Firebase Authentication envía al mail del administrador.
+// En tu computadora (abriendo el archivo local, file:) el editor abre directo porque ahí solo tocás tu copia.
+const ADMIN_MAIL='morzeproyectos@gmail.com';
+const FB_CFG={apiKey:"AIzaSyB7lY0vsOjWSUdb2le-uTd_x12hnTDadrw",authDomain:"morze-studio.firebaseapp.com",projectId:"morze-studio",storageBucket:"morze-studio.firebasestorage.app",messagingSenderId:"931947130125",appId:"1:931947130125:web:4afa2f2a8321cb5e651444",measurementId:"G-KL4NFXHVN9"};
+const FB_BASE='https://www.gstatic.com/firebasejs/11.0.2/';
+let fbp=null,escuchando=false,accesoOk=false,esperandoEnlace=false;
+const fbCargar=()=>fbp||(fbp=(async()=>{
+ const [A,B]=await Promise.all([import(FB_BASE+'firebase-app.js'),import(FB_BASE+'firebase-auth.js')]);
+ const app=A.getApps().length?A.getApp():A.initializeApp(FB_CFG);
+ return {auth:B.getAuth(app),signOut:B.signOut,sendSignInLinkToEmail:B.sendSignInLinkToEmail,isSignInWithEmailLink:B.isSignInWithEmailLink,signInWithEmailLink:B.signInWithEmailLink,onAuthStateChanged:B.onAuthStateChanged};
+})().catch(e=>{fbp=null;throw e}));
 try{localStorage.removeItem('morze_admin');}catch{}
+const cerrarAcceso=()=>{const d=document.getElementById('acceso-dev');if(d)d.remove()};
+const abrirEditor=()=>{accesoOk=true;esperandoEnlace=false;cerrarAcceso();$('barra').hidden=false};
+function mostrarAcceso(aviso){
+ if(accesoOk)return;
+ let d=document.getElementById('acceso-dev');
+ if(!d){
+  d=document.createElement('div');d.id='acceso-dev';
+  d.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(10,14,16,.72);backdrop-filter:blur(6px);padding:20px;font-family:var(--body,system-ui,sans-serif)';
+  const oculto=ADMIN_MAIL.replace(/^(.{3}).*(@.*)$/,'$1•••$2');
+  d.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="ad-t" style="background:var(--bg,#fff);color:var(--fg,#111);border:1px solid var(--line,#ccc);border-radius:16px;max-width:380px;width:100%;padding:26px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)">'
+   +'<h2 id="ad-t" style="margin:0 0 8px;font-size:22px">Colocar código</h2>'
+   +'<p style="margin:0 0 18px;font-size:14px;line-height:1.5;color:var(--muted,#555)">Te enviamos un código de un solo uso (un enlace) a <b>'+oculto+'</b>. Es distinto en cada ingreso. Abrilo y el modo desarrollador se activa.</p>'
+   +'<button id="ad-enviar" style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--accent,#00707a);color:#fff;font:inherit;font-weight:600;cursor:pointer">Enviar código a mi mail</button>'
+   +'<button id="ad-cancelar" style="margin-top:10px;width:100%;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer">Cancelar</button>'
+   +'<p id="ad-msg" role="status" aria-live="polite" style="margin:14px 0 0;font-size:13px;line-height:1.4;min-height:18px"></p></div>';
+  document.body.appendChild(d);
+  const msg=t=>{d.querySelector('#ad-msg').textContent=t};
+  const btn=d.querySelector('#ad-enviar');
+  d.querySelector('#ad-cancelar').onclick=()=>{esperandoEnlace=false;cerrarAcceso()};
+  btn.onclick=async()=>{
+   btn.disabled=true;msg('Enviando…');
+   try{
+    const f=await fbCargar();
+    await f.signOut(f.auth);
+    if(!escuchando){
+     escuchando=true;
+     f.onAuthStateChanged(f.auth,async u=>{
+      if(!u||!esperandoEnlace)return;
+      if(u.email===ADMIN_MAIL)abrirEditor();
+      else{await f.signOut(f.auth);msg('Esa cuenta no tiene permiso.')}
+     });
+    }
+    await f.sendSignInLinkToEmail(f.auth,ADMIN_MAIL,{url:location.origin+location.pathname,handleCodeInApp:true});
+    esperandoEnlace=true;
+    msg('Listo. Abrí el enlace que llegó a tu mail (mirá también en spam). Esta pantalla se cierra sola al validarlo.');
+    btn.textContent='Reenviar código';
+    setTimeout(()=>{btn.disabled=false},30000);
+   }catch(e){
+    msg('No se pudo enviar ('+(e&&(e.code||e.message)||'error')+'). Revisá la conexión y que el dominio esté autorizado en Firebase.');
+    btn.disabled=false;
+   }
+  };
+  btn.focus();
+ }
+ if(aviso)d.querySelector('#ad-msg').textContent=aviso;
+}
 const habilitarAdmin=()=>{
- $('barra').hidden=false;
+ if(location.protocol==='file:'){abrirEditor();return}
+ mostrarAcceso();
 };
 const salirModoDev=()=>{
  if(editando)$('editar').click();
  try{localStorage.removeItem('morze_admin');}catch{}
  if(location.hash==='#harley')history.replaceState(null,'',location.pathname+location.search);
  $('barra').hidden=true;
+ accesoOk=false;esperandoEnlace=false;
+ if(fbp)fbp.then(f=>f.signOut(f.auth)).catch(()=>{});
 };
 $('salirdev').onclick=salirModoDev;
+// Al volver desde el enlace del mail: se valida y se abre el editor
+(async()=>{
+ if(location.protocol==='file:'||!/[?&]oobCode=/.test(location.search))return;
+ try{
+  const f=await fbCargar();
+  if(!f.isSignInWithEmailLink(f.auth,location.href))return;
+  const url=location.href;
+  history.replaceState(null,'',location.pathname);
+  const r=await f.signInWithEmailLink(f.auth,ADMIN_MAIL,url);
+  if(r.user.email===ADMIN_MAIL)abrirEditor();
+  else await f.signOut(f.auth);
+ }catch(e){
+  history.replaceState(null,'',location.pathname);
+  mostrarAcceso('El enlace venció o ya se usó. Pedí uno nuevo.');
+ }
+})();
+// Se pide el código con #harley en la URL o con 10 toques en "MORZE STUDIO"
 if(location.protocol==='file:'||location.hash==='#harley'){
  habilitarAdmin();
  if(location.hash==='#harley')history.replaceState(null,'',location.pathname+location.search);
@@ -2936,7 +3013,7 @@ if(brandLink){
   if(toques>0)e.preventDefault();
   toques++;clearTimeout(tTimer);
   tTimer=setTimeout(()=>toques=0,2500);
-  if(toques>=10){toques=0;habilitarAdmin();$('estado').textContent='Modo administrador activado';}
+  if(toques>=10){toques=0;habilitarAdmin();}
  });
 }
 document.getElementById('copiar').onclick=e=>{
@@ -3867,6 +3944,26 @@ setInterval(() => {
  }));
  addEventListener('keydown',e=>{if(e.key==='Escape'&&links.classList.contains('open'))toggle(false)});
 })();
+</script>
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyB7lY0vsOjWSUdb2le-uTd_x12hnTDadrw",
+    authDomain: "morze-studio.firebaseapp.com",
+    projectId: "morze-studio",
+    storageBucket: "morze-studio.firebasestorage.app",
+    messagingSenderId: "931947130125",
+    appId: "1:931947130125:web:4afa2f2a8321cb5e651444",
+    measurementId: "G-KL4NFXHVN9"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
 </script>
 </body>
 </html>
